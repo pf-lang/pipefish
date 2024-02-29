@@ -2,7 +2,7 @@ import
 
 gocode "errors"
 gocode "strings"
-gocode "charm/source/object"
+gocode "pipefish/source/object"
 
 def
 

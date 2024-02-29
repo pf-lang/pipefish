@@ -1,12 +1,12 @@
-# The whys of Charm
+# The whys of Pipefish
 
 ## Introduction
 
-This document is supplementary material provided to explain some of the less common choices made in the design of Charm. Nothing contained in it is neceassary to knowing how to use the language.
+This document is supplementary material provided to explain some of the less common choices made in the design of Pipefish. Nothing contained in it is neceassary to knowing how to use the language.
 
 ## Why does the `pair` type exist?
 
-As a form of syntactic and (so to speak) semantic sugar. `foo::bar` refers to a first-class object which always and only contains two things. This is Charm-like and convenient and gives us some nice idioms.
+As a form of syntactic and (so to speak) semantic sugar. `foo::bar` refers to a first-class object which always and only contains two things. This is Pipefish-like and convenient and gives us some nice idioms.
 
 ## Why are the tuples flat?
 
@@ -16,13 +16,13 @@ As a form of syntactic and (so to speak) semantic sugar. `foo::bar` refers to a 
 
 I’m with them. If I have a function `swap(x, y) : y, x` then I want `swap swap x, y` to be the identity function and not a syntax error.
 
-(c) If not, what happens to referential transparency? In Python we have a situation where `swap(1, 2)` is `2, 1` but if we set `x = 1, 2` then `swap(x)` is an error. Well, Python has no referential transparency anyway but Charm does.
+(c) If not, what happens to referential transparency? In Python we have a situation where `swap(1, 2)` is `2, 1` but if we set `x = 1, 2` then `swap(x)` is an error. Well, Python has no referential transparency anyway but Pipefish does.
 
 (d) If you had to splat tuples you’d have to splat them a lot. It would be noisy.
 
 ## Why are variables typed by default?
 
-Most dynamic languages don’t do that. Why does Charm? There are three things we can do if we want variables to be dynamic: have them all dynamic, have them dynamic by default, or have them dynamic by request. Charm has gone with the third option.
+Most dynamic languages don’t do that. Why does Pipefish? There are three things we can do if we want variables to be dynamic: have them all dynamic, have them dynamic by default, or have them dynamic by request. Pipefish has gone with the third option.
 
 My thinking is that we rarely use the dynamism of dynamic variables *as such*. To truly exploit this feature we would be changing the type of a variable *at runtime*. And we do this sometimes, but what we mostly enjoy about dynamic languages is how easy it is to change the types of things *between versions of our code*. And that is a result of type inference on the variables and of having untyped function parameters, not of the runtime dynamism.
 
@@ -30,7 +30,7 @@ For most variables, during any given runtime, we know what type they’re intend
 
 ## Why the fancy function syntax?
 
-Because Charm can function as its own frontend, and this gives the user a way to provide the end-user with a DSL as that frontend. And for the other reasons one might put it in a language: but that is the particular aspect of Charm that tipped the balance.
+Because Pipefish can function as its own frontend, and this gives the user a way to provide the end-user with a DSL as that frontend. And for the other reasons one might put it in a language: but that is the particular aspect of Pipefish that tipped the balance.
 
 ## Why overloading and multiple dispatch?
 
@@ -40,7 +40,7 @@ Again, it seems to suit the language and its aims, in that it’s an easy, grasp
 
 I can see that there are arguments on both sides. On the one hand proponents of braces point out that it’s easy to lose your way in whitespaced code and braces avoid this problem. On the other hand proponents of whitespace point out that it’s easy to lose your way in code with braces and whitespace avoids this problem.
 
-However, in this case there *is* a reason to decide on one side. Charm is essentially a functional language. And they do tend to have syntactic whitespace, and the reason is that if you can by some perverse feat of ingenuity write a function in an FPL which is both long enough and deeply-nested enough to get lost in, that would be a code smell. A function in Charm is not supposed to have enough nested structure that the people who like braces would actually need braces to be explicit about it. At this point we may simply go with the option that takes less typing.
+However, in this case there *is* a reason to decide on one side. Pipefish is essentially a functional language. And they do tend to have syntactic whitespace, and the reason is that if you can by some perverse feat of ingenuity write a function in an FPL which is both long enough and deeply-nested enough to get lost in, that would be a code smell. A function in Pipefish is not supposed to have enough nested structure that the people who like braces would actually need braces to be explicit about it. At this point we may simply go with the option that takes less typing.
 
 ## Why do errors propagate through commas?
 
@@ -56,21 +56,21 @@ The interpreter is quite capable of deciding for itself whether it is necessary 
 
 ## Why Go?
 
-At this point, why would anyone design a new language *without* seeking a high degree of compatibility with an existing one? By aligning the vocabulary, syntax and semantics of Charm with Go so far as possible for two such different languages, and providing interoperation, I make another language and its libraries available to them.
+At this point, why would anyone design a new language *without* seeking a high degree of compatibility with an existing one? By aligning the vocabulary, syntax and semantics of Pipefish with Go so far as possible for two such different languages, and providing interoperation, I make another language and its libraries available to them.
 
-But why Go in particular? It has a backend orientation suitable for my use-case; the support for concurrency should make it easy to exploit the purity of my functions; it’s a designed language rather than an accreted one, I can assume that the choices I’m stealing have been bikeshedded; it shares with Charm the intention of being small and easy to learn and use. Also the Gophers seem pleased with my project, a fact that may eventually bear on its success.
+But why Go in particular? It has a backend orientation suitable for my use-case; the support for concurrency should make it easy to exploit the purity of my functions; it’s a designed language rather than an accreted one, I can assume that the choices I’m stealing have been bikeshedded; it shares with Pipefish the intention of being small and easy to learn and use. Also the Gophers seem pleased with my project, a fact that may eventually bear on its success.
 
 ## OK then, why isn’t it more like Go?
 
 Some of the reasons for specific decisions, e.g. the use of syntactic whitespace, are given above. Others have a similar rationale — for example, there is no point in a `return` keyword in a language in which the body of every function is implicitly a return statement.
 
-The use of `not`, `and`, and `or` was suggested by the utility of English-like DSLs for Charm’s end-users.
+The use of `not`, `and`, and `or` was suggested by the utility of English-like DSLs for Pipefish’s end-users.
 
 The reasoning behind the style guide and its differences from Go will be found in the next section.
 
 ## Why is the style guide like that?
 
-As far as the style guide goes, the development process of Charm apps makes it convenient to be able to declare and undeclare things as private *en masse*. This makes Go’s use of semantic capitalization unsuitable, and so it has been possible to rethink the style guide in a radical, groundbreaking way and conclude that actually the Java people probably got it about right for once. It was a choice between that and copying Python and at least Go and Java share a preference for camelCase.
+As far as the style guide goes, the development process of Pipefish apps makes it convenient to be able to declare and undeclare things as private *en masse*. This makes Go’s use of semantic capitalization unsuitable, and so it has been possible to rethink the style guide in a radical, groundbreaking way and conclude that actually the Java people probably got it about right for once. It was a choice between that and copying Python and at least Go and Java share a preference for camelCase.
 
 ## Why the SCREAMING_SNAKE_CASE, though?
 

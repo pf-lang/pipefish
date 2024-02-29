@@ -1,10 +1,10 @@
-# Writing an adventure game in Charm
+# Writing an adventure game in Pipefish
 
-This documents demonstrates the Charm language by showing how to use it to write a simple text-based adventure game. It assumes that you have no familiarity with Charm, but that you would be able to easily follow a tutorial on this subject if it was presented in your own favorite language instead.
+This documents demonstrates the Pipefish language by showing how to use it to write a simple text-based adventure game. It assumes that you have no familiarity with Pipefish, but that you would be able to easily follow a tutorial on this subject if it was presented in your own favorite language instead.
 
-So, let’s write an adventure game in Charm!
+So, let’s write an adventure game in Pipefish!
 
-A location in the game should have a short heading, a long description, and then details of the exits, if any, north, south, east, or west. We'll keep this in a flat data file to be read on initialization, so that subsequent lines will be the heading, description, north, south, east, and west exits respectively. The particular file we'll be using is [here](https://github.com/tim-hardcastle/Charm/blob/main/examples/locations.rsc).
+A location in the game should have a short heading, a long description, and then details of the exits, if any, north, south, east, or west. We'll keep this in a flat data file to be read on initialization, so that subsequent lines will be the heading, description, north, south, east, and west exits respectively. The particular file we'll be using is [here](https://github.com/tim-hardcastle/Pipefish/blob/main/examples/locations.rsc).
 
 First, we will want some data structures. Because here we’re defining constant features of the code, we put them under the heading `def`, like so:
 
@@ -17,11 +17,11 @@ GameState = struct(locations map, playerLocation, output string)
 
 We will add to the GameState structure later so that we can talk about game objects: this is just a beginning.
 
-So now we want to slurp those undifferentiated lines from our flat file into our data structure, for which we'll want a `while` loop. If this is your first functional programming language, this is where you're going to see something new. In an imperative language, we go round and round a loop changing the variables we're interested in until some condition is met. It is literally impossible to do this in Charm. Let's look at what we do instead.
+So now we want to slurp those undifferentiated lines from our flat file into our data structure, for which we'll want a `while` loop. If this is your first functional programming language, this is where you're going to see something new. In an imperative language, we go round and round a loop changing the variables we're interested in until some condition is met. It is literally impossible to do this in Pipefish. Let's look at what we do instead.
 
-The `while` construct in Charm is a function with the signature `while (condition func) do (action func) to (data tuple)`, where `condition` must return a boolean. The `while` function returns the thing we get if we keep applying `action` to `data` until `condition(data)` is `false`.
+The `while` construct in Pipefish is a function with the signature `while (condition func) do (action func) to (data tuple)`, where `condition` must return a boolean. The `while` function returns the thing we get if we keep applying `action` to `data` until `condition(data)` is `false`.
 
-This will become much clearer with a few examples. Let's write a function that adds up the numbers from 1 to 4. In Charm functions, the `given` section at the bottom contains definitions of local functions and constants.
+This will become much clearer with a few examples. Let's write a function that adds up the numbers from 1 to 4. In Pipefish functions, the `given` section at the bottom contains definitions of local functions and constants.
 
 ```
 def
@@ -45,7 +45,7 @@ given :
 	action(counter, total) : counter + 1, total + counter
 ```
 
-Charm is 0-indexed, so that will return just the value we're using as the total.
+Pipefish is 0-indexed, so that will return just the value we're using as the total.
 
 Now, suppose we wanted our function to depend on a parameter, so we could add up the numbers from 1 to `n` inclusive:
 
@@ -74,7 +74,7 @@ given :
 
 But we've only written the function. We haven't made anything happen!
 
-In Charm, things that actually make stuff happen are special, and are written under the headword `cmd`. In this case, we want to first of all get the data from the flat file, then shove it through our slurpLocations function, and then assign it to something.
+In Pipefish, things that actually make stuff happen are special, and are written under the headword `cmd`. In this case, we want to first of all get the data from the flat file, then shove it through our slurpLocations function, and then assign it to something.
 
 So, we'll need something to assign it *to*: we need to declare a variable. This is done under the `var` headword.
 
@@ -131,7 +131,7 @@ given :
 Let's run it in the REPL and see if it works so far:
 
 ```
-→ hub run "examples/temp.ch" as "ADV" 
+→ hub run "examples/temp.pf" as "ADV" 
 Starting script 'examples/adv.ch' as service 'ADV'.
 ADV → state[locations]                            
 map (The wizard's garden::(description::You are in a garden filled with magical flowers: Mandrake, Warlock's Henbane, Speaking Upas, and the like. To your north is the entryway to the wizard's castle: a great door stands open., north::The wizard's hall, south::, east::, west::), The kitchen garden::(description::This is a relatively normal kitchen garden, because wizards like a potato the same as the rest of us. To your west is the door into the kitchen, and to your north a doorway in the garden wall leads to the brink of an active volcano., north::The brink of an active volcano, south::, east::, west::The kitchen), The wizard's hall::(description::You are in the antechamber of the wizard's castle. To your south is the outdoors and the castle gardens. To your west, a door stands ajar through which you catch a glimpse of shelving and leather-bound books: presumably a library. To the north an archway gives a view of a banqueting hall. A low mean passage leads east., north::The banqueting hall, south::The wizard's garden, east::The kitchen, west::The wizard's library), The brink of an active volcano::(description::Furious lava seethes and boils beneath you. All ways are too perilous to follow except back south to the safety of the kitchen gardens., north::, south::The kitchen garden, east::, west::), The banqueting hall::(description::This is a perfectly ordinary banqueting hall such as one might banquet in. Long oak tables, trestles, you know the drill. What am I, Tolkien?, north::, south::The wizard's hall, east::, west::), The wizard's library::(description::This is a large room lined with magical books which writhe and mutter uneasily on their shelves. A doorway leads back east into the main hall., north::, south::, east::The wizard's hall, west::), The kitchen::(description::You are in an old-fashioned kitchen with turning-spits and whatnot. Eye of newt and toe of frog bubble cheerfully in the cauldron. To your east is the kitchen garden., north::, south::, east::The kitchen garden, west::The wizard's hall))
@@ -172,7 +172,7 @@ You are in the antechamber of the wizard's castle. To your south is the outdoors
 ADV →
 ```
 
-It works. However, `describe((doMove("north", state))[playerLocation], state)` is an ugly mess of parentheses, and the sort of thing that used to get functional programming a bad name, so this might be a good time to introduce Charm's piping operators. In particular, the `->` operator lets us write expressions like the above from left to right instead.
+It works. However, `describe((doMove("north", state))[playerLocation], state)` is an ugly mess of parentheses, and the sort of thing that used to get functional programming a bad name, so this might be a good time to introduce Pipefish's piping operators. In particular, the `->` operator lets us write expressions like the above from left to right instead.
 
 ```
 ADV → state -> doMove("north", that) -> that[playerLocation] -> describe(that, state)
@@ -332,7 +332,7 @@ So at this point, our script looks like this:
 ```
 import
 
-"lib/strings.ch"
+"lib/strings.pf"
 
 def
 
@@ -468,7 +468,7 @@ ADV →
 
 We have a tiny adventure! Great!
 
-Let's add some objects. We'll use another [flat data file](https://github.com/tim-hardcastle/Charm/blob/main/examples/objects.rsc) which will list them as successive lines of name of object, description of object, and initial location of object.
+Let's add some objects. We'll use another [flat data file](https://github.com/tim-hardcastle/Pipefish/blob/main/examples/objects.rsc) which will list them as successive lines of name of object, description of object, and initial location of object.
 
 We add more slurping logic to the `def` section ...
 
@@ -678,7 +678,7 @@ ADV →
 
 That gives us a standard framework for moving about, and for interacting with objects. However, in a real adventure game the puzzles hinge on certain actions triggering non-standard responses.
 
-This gives me a chance to introduce one of the few (AFAIK) unique pieces of Charm syntax/semantics, the unsatisfied conditional. In the `doTheThing` method, after validating the parsed input and just before the line `verb == "go" :` we will instert the line `specialEffects(verb, noun, S)`
+This gives me a chance to introduce one of the few (AFAIK) unique pieces of Pipefish syntax/semantics, the unsatisfied conditional. In the `doTheThing` method, after validating the parsed input and just before the line `verb == "go" :` we will instert the line `specialEffects(verb, noun, S)`
 
 Here's the code for `specialEffects`.
 
@@ -697,7 +697,7 @@ This is all we need for a simple adventure game (except a plot and a point). Let
 ```
 import
 
-"lib/strings.ch"
+"lib/strings.pf"
 
 def
 
@@ -898,4 +898,4 @@ given :
         .. Object(L[counter + 1], L[counter + 2])
 ```
 
-So, we've developed a little app in Charm. Hopefully you've learned some Charm. Hopefully you've also learned something about functional programming, if this is your first experience with it. When people talk about the merits of functional programming, they often in fact cry up the particular features of their favorite languages, features such as pattern-matching (if they use ML) or a highly-expressive type system (Haskell) or homoiconicity (Lisp). Charm has none of these things but it does demonstrate the chief merit of functional programming in general, which is that it has one principal design pattern: The Pipeline — a pipeline which gradually tranforms your data though a series of small, easily-understood steps consisting of functions which are small, shallow, trivial to understand, and easy to compose.
+So, we've developed a little app in Pipefish. Hopefully you've learned some Pipefish. Hopefully you've also learned something about functional programming, if this is your first experience with it. When people talk about the merits of functional programming, they often in fact cry up the particular features of their favorite languages, features such as pattern-matching (if they use ML) or a highly-expressive type system (Haskell) or homoiconicity (Lisp). Pipefish has none of these things but it does demonstrate the chief merit of functional programming in general, which is that it has one principal design pattern: The Pipeline — a pipeline which gradually tranforms your data though a series of small, easily-understood steps consisting of functions which are small, shallow, trivial to understand, and easy to compose.

@@ -1,4 +1,4 @@
-{	"name": "Charm",
+{	"name": "pipefish",
 	
 	"patterns": [
 		{
@@ -26,25 +26,25 @@
 	"repository": {
 		"keywords": {
 			"patterns": [{
-				"name": "keyword.charm",
+				"name": "keyword.pipefish",
 				"match": "\\b(else|given|loop|break|stop|given|eval|gocode|global|true|false|and|or|not|raw|ast|ident|ref)\\b"
 			}]
 		},
 		"headwords": {
                         "patterns": [{
-                                "name": "constant.other.charm",
+                                "name": "constant.other.pipefish",
                                 "match": "\\b(import|def|var|cmd|private|languages|contacts)\\b"
                         }]
                 },
 		"strings": {
 			"patterns": [
 				{
-				"name":"string.quoted.single.charm",
+				"name":"string.quoted.single.pipefish",
 				"begin": "`",
 				"end": "`"
 				},
 				{
-				"name":"string.quoted.double.charm",
+				"name":"string.quoted.double.pipefish",
 				"match": "\"[^\"\\\\]*(\\\\.[^\"\\\\]*)*\""
 				}
 			]
@@ -52,7 +52,7 @@
 		"comments": {
 			"patterns": [				
 				{
-				"name": "comment.charm",
+				"name": "comment.pipefish",
 				"begin": "//",
 				"end": "\n"
 				}
@@ -61,7 +61,7 @@
 		"logging": {
                         "patterns": [
                                 {
-                                "name": "variable.other.charm",
+                                "name": "variable.other.pipefish",
                                 "match": "\\\\\\\\([^\\/]|\/[^\\/])*"
                                 }
                         ]
@@ -69,7 +69,7 @@
 		"punctuation": {
 			"patterns": [
 				{
-				"name": "keyword.charm",
+				"name": "keyword.pipefish",
 				"match": "(==|!=|->|\\?>|\\>>|:|::|->|;|---)"
 				}
 			]
@@ -77,11 +77,11 @@
 		"continuations": {
                         "patterns": [
                                 {
-                                "name": "constant.other.charm",
+                                "name": "constant.other.pipefish",
                                 "match": "(,)\\s*$|(\\.\\.)\\s*$|^\\s*(\\.\\.)"
                                 }
                         ]
                 } 
 	},
-	"scopeName": "source.charm"
+	"scopeName": "source.pipefish"
 }
