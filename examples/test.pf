@@ -1,6 +1,17 @@
+cmd
 
-def 
+zort(b bool) :
+    x = 0
+    b :
+        x = x + 1
+    else :
+        x = x + 2
+    x = x + 5
+    post x
 
-foo(x) :
-    x
-
+qux(b bool) :
+    x = 0
+    b :
+        x = x + 1
+    x = x + 5
+    post x
