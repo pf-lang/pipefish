@@ -7,8 +7,10 @@ golang "github.com/ichiban/prolog/engine"
 newtype 
 
 Prolog = wrapper *prolog.Interpreter
+
+private
+
 Term = struct(functor string, args list)
-PrologFile = struct(filename string)
 
 def
 
@@ -23,9 +25,6 @@ Prolog(s string) -> Prolog :
 ~~ Initializes the interpreter from a snippet.
 Prolog(S snippet) :
     goProlog toString(S)
-
-string(t Term) :
-    string(t[functor]) + "(" + strings.join((t[args] >> string(that)), ", ") + ")"
 
 cmd
 
