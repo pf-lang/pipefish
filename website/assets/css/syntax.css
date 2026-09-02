@@ -1,4 +1,7 @@
-:root{
+/* The source of truth for this file is in `web-component`; if you edit the version in */
+/* `website`, this will simply be overwritten when the site builds/                    */ 
+
+:where(:root, :host) {
     --code-background: #f1f4f8;
     --code-header: #e4e9f1;
     --code-text: #202124;
@@ -31,16 +34,21 @@
     --bullet: #008800;
 
     /* Font */
-    --syntax-font: "Google Code Sans", sans-serif;
+    --syntax-font: "Google Sans Code", monospace;
 }
 
 @font-face {
     font-family: "Google Sans Code";
-    src: url("../fonts/GoogleSansCode-VariableFont_MONO,wght.woff2")
+    src: url("code-font/GoogleSansCode-VariableFont_MONO,wght.woff2")
          format("woff2");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
+}
+
+.code-block pre,
+.code-block code {
+    font-family: "Google Sans Code", monospace !important;
 }
 
 /* Dark theme */
