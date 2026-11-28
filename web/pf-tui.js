@@ -313,6 +313,7 @@ class PipefishTui extends HTMLElement {
     }
 
     async showCompilerErrors() {
+        console.log("Called showCompilerErrors.")
         const errorReport = await this.service.getErrorReport();
         if (errorReport) {
             const errors = document.createElement("div");
