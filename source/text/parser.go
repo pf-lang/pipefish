@@ -344,8 +344,8 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 			link := ip.line[ip.bracketStack[0]+1:ip.pos]
 			println("Text is '"+ text + "'.")
 			println("Link is '"+ link + "'.")
-			//caption := ip.parse(pmCaption)
-			//return []mdNode{mdText{string(txt)[0:ip.bracketStack[0]]}}
+			caption := ip.parse(pmCaption)
+			return []mdNode{mdText{text}, mdLink{link, caption}}
 		}
 
 		// If we've hit some closing item we were looking for, then we return the text we
