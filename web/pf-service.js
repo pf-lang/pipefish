@@ -123,7 +123,6 @@ class PipefishService extends HTMLElement {
     async compileMain() {
         await this.ready;
         this.compileTimeErrors = "";
-        console.log("compileMain calling pipefishCompileMain with index", this.serviceIndex);
         await window.pipefishCompileMain(this.serviceIndex);
         const errorReport = await window.pipefishGetErrorReport(this.serviceIndex);
         if (errorReport) {

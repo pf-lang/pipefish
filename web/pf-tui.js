@@ -313,7 +313,6 @@ class PipefishTui extends HTMLElement {
     }
 
     async showCompilerErrors() {
-        console.log("Called showCompilerErrors.")
         const errorReport = await this.service.getErrorReport();
         if (errorReport) {
             const errors = document.createElement("div");
@@ -540,7 +539,6 @@ class PipefishTui extends HTMLElement {
 
             const result =
                 await this.service.do(command);
-            this.showCompilerErrors()
             if (
                 result !== undefined &&
                 result !== ""
@@ -557,7 +555,6 @@ class PipefishTui extends HTMLElement {
     }
 
     write(text) {
-        console.log("Writing text", text)
         const line =
             document.createElement("div");
 
