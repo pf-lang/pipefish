@@ -150,27 +150,27 @@ class PipefishEditor extends HTMLElement {
         });
 
         reader.addEventListener("input", async () => {
-            const path = this.reader.currentFile;
+    const path = this.reader.currentFile;
+    if (!path) return;
 
-            if (!path) {
-                return;
-            }
+    const value = this.reader.text.value;
 
-            const source = this.reader.text.value;
-            const bytes = new TextEncoder().encode(source);
+    console.log("EDITOR WRITE", {
+        path,
+        value,
+        type: typeof value,
+        constructor: value?.constructor?.name,
+        isString: typeof value === "string"
+    });
 
-            const file = this.reader.files.find(
-                file => file.path === path
-            );
+    const bytes = new TextEncoder().encode(value);
 
-            if (file) {
-                file.data = bytes;
-            }
+    console.log("ENCODED", bytes, new TextDecoder().decode(bytes));
 
-            await window.pipefishUpdateFile(path, bytes);
+    await window.pipefishUpdateFile(path, bytes);
 
-            this.dispatchEvent(new CustomEvent("change"));
-        });
+    console.log("VFS READBACK", window.pipefishReadFile(path));
+});
 
         reader.addEventListener("tabschange", () => {
             this.updateScrollbar();
