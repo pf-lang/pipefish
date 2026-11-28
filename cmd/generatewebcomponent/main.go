@@ -135,14 +135,17 @@ func getFilepath(this js.Value, args []js.Value) any {
 }
 
 func updateFile(this js.Value, args []js.Value) any {
-	path := args[0].String()
-	data := []byte(args[1].String())
+    path := args[0].String()
+    jsData := args[1]
 
-	if err := fs.WriteFile(path, data); err != nil {
-		return err.Error()
-	}
+    data := make([]byte, jsData.Get("length").Int())
+    js.CopyBytesToGo(data, jsData)
 
-	return nil
+    if err := fs.WriteFile(path, data); err != nil {
+        return err.Error()
+    }
+
+    return nil
 }
 
 func compileMain(this js.Value, args []js.Value) any {
