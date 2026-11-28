@@ -298,12 +298,12 @@ class PipefishTui extends HTMLElement {
         const fp = await this.service.getFilepath()
         this.promptLabel.textContent = getFilenameWithoutExtension(fp)
         this.arrow.textContent = this.promptLabel.textContent == "" ? "→ " : " → ";
-        await this.showCompilerErrors();
     }
 
     async initialize(source, flags) {
         setFlags(this, flags);
         this.initialized = this._initialize(source);
+        await this.showCompilerErrors();
         return this.initialized;
     }
 
@@ -323,7 +323,8 @@ class PipefishTui extends HTMLElement {
 
     async do(line) {
         await this.ready;
-        return this.service.do(line);
+        const result = this.service.do(line);
+        return result;
     }
 
     isEscaped(text, pos) {
