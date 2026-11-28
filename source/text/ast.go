@@ -118,6 +118,7 @@ var mdFlavors = map[reflect.Type]string{
 	reflect.TypeFor[mdHeading]():    "heading",
 	reflect.TypeFor[mdInlineCode](): "code",
 	reflect.TypeFor[mdLineBreak]():  "linebreak",
+	reflect.TypeFor[mdList]():       "link",
 	reflect.TypeFor[mdList]():       "list",
 	reflect.TypeFor[mdListItem]():   "item",
 	reflect.TypeFor[mdQuote]():      "quote",
