@@ -134,7 +134,11 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			sb.WriteString("<a href=\"")
 			sb.WriteString(n.link)
 			sb.WriteString("\">")
-			sb.WriteString(n.caption)
+			captionText := ""
+			for _, text := range n.children() {
+				captionText = captionText + render(text)
+			}
+			sb.WriteString(captionText)
 			sb.WriteString("</a>")
 		case mdList:
 			list := ""

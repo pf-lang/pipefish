@@ -64,7 +64,7 @@ func (n mdLineBreak) children() []mdNode { return nil }
 // A link.
 type mdLink struct {
 	link string
-	caption string
+	caption []mdNode
 }
 
 func (n mdLink) children() []mdNode { return nil }
