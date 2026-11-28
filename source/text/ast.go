@@ -67,7 +67,7 @@ type mdLink struct {
 	caption []mdNode
 }
 
-func (n mdLink) children() []mdNode { return nil }
+func (n mdLink) children() []mdNode { return n.caption }
 
 // A list node, the children of which will be of type mdListItem.
 type mdList struct {
