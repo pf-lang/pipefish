@@ -90,7 +90,6 @@ class PipefishService extends HTMLElement {
 
         const errorReport = await window.pipefishGetErrorReport(result)
         if (errorReport) {
-            console.log("")
             this.compileTimeErrors = await window.pipefishRenderMdAsHtml(errorReport);
         }
 
