@@ -158,6 +158,10 @@ func compileMain(this js.Value, args []js.Value) any {
         return err.Error()
     }
 
+    println("Called compileMain.")
+    println("Main filepath is", mainFilepath)
+    println("Code is", string(main))
+
     if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
         errorReport, _ := service.GetErrorReport()
         return errorReport
