@@ -233,7 +233,7 @@ var stopAt = map[parserMode][]string{
 	pmText:   {"**", "*", "`", "<R>", "<Y>", "<G>", "<C>", "<B>", "<P>"},
 	pmBold:   {"**"},
 	pmItalic: {"*"},
-	pmCaption: {"*"},
+	pmCaption: {")"},
 	pmRed:    {"<0>"},
 	pmYellow: {"<0>"},
 	pmGreen:  {"<0>"},
@@ -340,7 +340,12 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 		}
 
 		if ip.headIs("](") && len(ip.bracketStack) == 1 {
-			println("Found link", ip.line[ip.bracketStack[0]:ip.pos])
+			text := string(txt[0:len(txt)+ip.bracketStack[0]-ip.pos])
+			link := ip.line[ip.bracketStack[0]+1:ip.pos]
+			println("Text is '"+ text + "'.")
+			println("Link is '"+ link + "'.")
+			//caption := ip.parse(pmCaption)
+			//return []mdNode{mdText{string(txt)[0:ip.bracketStack[0]]}}
 		}
 
 		// If we've hit some closing item we were looking for, then we return the text we
