@@ -347,6 +347,7 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 			ip.next()
 			ip.next()
 			caption := ip.parse(pmCaption)
+			ip.next()
 			return []mdNode{mdText{text}, mdLink{link, caption}}
 		}
 
