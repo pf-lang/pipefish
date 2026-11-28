@@ -557,6 +557,7 @@ class PipefishTui extends HTMLElement {
     }
 
     write(text) {
+        console.log("Writing text", text)
         const line =
             document.createElement("div");
 
