@@ -210,6 +210,7 @@ func makeList(lines []string) mdList {
 type inlineParser struct {
 	line string
 	pos  int
+	bracketStack []int
 }
 
 type parserMode int
@@ -219,6 +220,7 @@ const (
 	pmText
 	pmBold
 	pmItalic
+	pmCaption
 	pmRed
 	pmYellow
 	pmGreen
@@ -231,6 +233,7 @@ var stopAt = map[parserMode][]string{
 	pmText:   {"**", "*", "`", "<R>", "<Y>", "<G>", "<C>", "<B>", "<P>"},
 	pmBold:   {"**"},
 	pmItalic: {"*"},
+	pmCaption: {"*"},
 	pmRed:    {"<0>"},
 	pmYellow: {"<0>"},
 	pmGreen:  {"<0>"},
@@ -335,6 +338,11 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 		if pM == pmNone {
 			pM = pmText
 		}
+
+		if ip.headIs("](") && len(ip.bracketStack) == 1 {
+			println("Found link", ip.line[ip.bracketStack[0]:ip.pos])
+		}
+
 		// If we've hit some closing item we were looking for, then we return the text we
 		// accumulated as `mdText`, which may then be wrapped in something else by the caller.
 		if upTo, ok := stopAt[pM]; ok {
@@ -358,7 +366,7 @@ func (ip *inlineParser) parseInlineCode() mdInlineCode {
 			break
 		}
 		code = append(code, ip.char())
-		ip.next()
+		ip.codeNext()
 	}
 	return mdInlineCode{string(code)}
 }
@@ -372,6 +380,16 @@ func (ip *inlineParser) char() byte {
 }
 
 func (ip *inlineParser) next() {
+	if ip.line[ip.pos] == '[' {
+		ip.bracketStack = append(ip.bracketStack, ip.pos)
+	}
+	if ip.line[ip.pos] == ']' && len(ip.bracketStack) > 0 {
+		ip.bracketStack = ip.bracketStack[0:len(ip.bracketStack)]
+	}
+	ip.pos = ip.pos + 1
+}
+
+func (ip *inlineParser) codeNext() {
 	ip.pos = ip.pos + 1
 }
 
@@ -385,5 +403,5 @@ func (ip *inlineParser) headIs(s string) bool {
 }
 
 func newInlineParser(raw string) inlineParser {
-	return inlineParser{raw, 0}
+	return inlineParser{raw, 0, []int{}}
 }
