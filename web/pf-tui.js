@@ -298,12 +298,12 @@ class PipefishTui extends HTMLElement {
         const fp = await this.service.getFilepath()
         this.promptLabel.textContent = getFilenameWithoutExtension(fp)
         this.arrow.textContent = this.promptLabel.textContent == "" ? "→ " : " → ";
+        await this.showCompilerErrors();
     }
 
     async initialize(source, flags) {
         setFlags(this, flags);
         this.initialized = this._initialize(source);
-        await this.showCompilerErrors();
         return this.initialized;
     }
 
