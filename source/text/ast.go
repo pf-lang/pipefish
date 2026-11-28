@@ -61,6 +61,14 @@ type mdLineBreak struct{}
 
 func (n mdLineBreak) children() []mdNode { return nil }
 
+// A link.
+type mdLink struct {
+	link string
+	caption string
+}
+
+func (n mdLink) children() []mdNode { return nil }
+
 // A list node, the children of which will be of type mdListItem.
 type mdList struct {
 	nodes []mdNode

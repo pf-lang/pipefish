@@ -67,48 +67,22 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 		sb := &builder
 		sep := ""
 		switch n := n.(type) {
-		case mdDocument:
-			for _, block := range n.nodes {
-				sb.WriteString(sep)
-				sb.WriteString(render(block))
-				sep = "\n\n"
-			}
-		case mdParagraph:
+		case mdCliBlock:
 			result := ""
-			for _, text := range n.nodes {
-				result = result + render(text)
-			}
-			sb.WriteString(textWrapper[stParagraph](result))
-		case mdText:
-			return n.text
-		case mdFormat:
-			for _, text := range n.nodes {
-				if plain, ok := text.(mdText); ok {
-					sb.WriteString(textWrapper[n.style](plain.text))
+			for _, line := range n.lines {
+				lineOut := ""
+				if ix := strings.Index(line, "→"); ix != -1 {
+					if ix > 0 {
+						lineOut = "<span class=\"service\">" + (line[:ix-1]) + "</span> "
+					}
+					lineOut = lineOut + "→" + codeHighlighter(line[ix+3:]) // +3 because that's how many bytes there are in the rune.
 				} else {
-					sb.WriteString(render(text))
+					lineOut = line
 				}
-			}
-		case mdHeading:
-			text := ""
-			for _, bit := range n.nodes {
-				text = text + (render(bit))
-			}
-			sb.WriteString(textWrapper[mdStyle(int(stH1)+n.level-1)](text))
-		case mdInlineCode:
-			sb.WriteString(textWrapper[stInline](n.text))
-		case mdList:
-			list := ""
-			for _, item := range n.nodes {
-				list = list + sep
-				itemText := ""
-				for _, text := range item.children() {
-					itemText = itemText + render(text)
-				}
-				list = list + textWrapper[stListItem](itemText)
+				result = result + sep + lineOut
 				sep = "\n"
 			}
-			sb.WriteString(textWrapper[stList](list))
+			sb.WriteString(textWrapper[stTuiBlock](result))
 		case mdCodeBlock:
 			result := ""
 			for _, line := range n.lines {
@@ -134,22 +108,54 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			} else {
 				sb.WriteString(textWrapper[stCodeBlock](result))
 			}
-		case mdCliBlock:
-			result := ""
-			for _, line := range n.lines {
-				lineOut := ""
-				if ix := strings.Index(line, "→"); ix != -1 {
-					if ix > 0 {
-						lineOut = "<span class=\"service\">" + (line[:ix-1]) + "</span> "
-					}
-					lineOut = lineOut + "→" + codeHighlighter(line[ix+3:]) // +3 because that's how many bytes there are in the rune.
+		case mdDocument:
+			for _, block := range n.nodes {
+				sb.WriteString(sep)
+				sb.WriteString(render(block))
+				sep = "\n\n"
+			}
+				case mdFormat:
+			for _, text := range n.nodes {
+				if plain, ok := text.(mdText); ok {
+					sb.WriteString(textWrapper[n.style](plain.text))
 				} else {
-					lineOut = line
+					sb.WriteString(render(text))
 				}
-				result = result + sep + lineOut
+			}
+		case mdHeading:
+			text := ""
+			for _, bit := range n.nodes {
+				text = text + (render(bit))
+			}
+			sb.WriteString(textWrapper[mdStyle(int(stH1)+n.level-1)](text))
+		case mdInlineCode:
+			sb.WriteString(textWrapper[stInline](n.text))
+		case mdLink:
+			sb.WriteString("<a href=\"")
+			sb.WriteString(n.link)
+			sb.WriteString("\">")
+			sb.WriteString(n.caption)
+			sb.WriteString("</a>")
+		case mdList:
+			list := ""
+			for _, item := range n.nodes {
+				list = list + sep
+				itemText := ""
+				for _, text := range item.children() {
+					itemText = itemText + render(text)
+				}
+				list = list + textWrapper[stListItem](itemText)
 				sep = "\n"
 			}
-			sb.WriteString(textWrapper[stTuiBlock](result))
+			sb.WriteString(textWrapper[stList](list))
+		case mdParagraph:
+			result := ""
+			for _, text := range n.nodes {
+				result = result + render(text)
+			}
+			sb.WriteString(textWrapper[stParagraph](result))
+		case mdText:
+			return n.text
 		default:
 			panic("unhandled case " + reflect.TypeOf(n).String())
 		}
