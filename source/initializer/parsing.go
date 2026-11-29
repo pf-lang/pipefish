@@ -246,6 +246,7 @@ func (iz *Initializer) addToNamespace(thingsToImport []tokenizedCode) {
 		} else {
 			println("Calling GetSourceCode.")
 			libDat, e = GetSourceCode(iz.cp.Vm.World.FileSystem, path)
+			println("Returned from calling GetSourceCode.")
 			if e != nil && !settings.ThingsToIgnore.Contains(pathTok.Literal) {
 				println("Throwing error.")
 				iz.throw("init/null/path", &pathTok, pathTok.Literal, e.Error())
