@@ -124,7 +124,7 @@ func GetSourceCode(fs filesystem.FileSystem, scriptFilepath string) (string, err
 		} else if len(scriptFilepath) >= 11 && scriptFilepath[:11] == "test-files/" {
 			sourcebytes, err = compiler.TestFolder.ReadFile(scriptFilepath)
 		} else {
-			sourcebytes, err = os.ReadFile(MakeFilepath(scriptFilepath))
+			sourcebytes, err = fs.ReadFile(MakeFilepath(scriptFilepath))
 		}
 
 		if err != nil {
