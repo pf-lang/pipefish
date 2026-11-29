@@ -185,13 +185,15 @@ func do(this js.Value, args []js.Value) any {
 
     if code == "" {
         compileMain(this, []js.Value{args[0]})
-    } else {
-        result, _ := service.Do(code)
+        return ""
+    }
 
-        if errorsExist, _ := service.ErrorsExist(); errorsExist {
-            errors, _ := service.GetErrorReport()
-            return text.GetTuiRenderer(-1)(errors)
-        }
+    result, _ := service.Do(code)
+
+    if errorsExist, _ := service.ErrorsExist(); errorsExist {
+        errors, _ := service.GetErrorReport()
+        return text.GetTuiRenderer(-1)(errors)
+    }
 
         if result.T == pf.ERROR {
             e := result.V.(*pf.Error)
@@ -204,20 +206,12 @@ func do(this js.Value, args []js.Value) any {
             )
         }
 
+        dump, _ := service.Dump() // Which will either be what we posted, or empty, or will contain logging.
         if service.PostHappened() {
-            dump, _ := service.Dump()
             return dump
         }
 
-        return service.ToString(result)
-    }
-
-    if errorsExist, _ := service.ErrorsExist(); errorsExist {
-        errors, _ := service.GetErrorReport()
-        return text.GetTuiRenderer(-1)(errors)
-    }
-
-    return ""
+        return dump + service.ToString(result)    
 }
 
 func getFileTree(this js.Value, args []js.Value) any {
