@@ -145,7 +145,6 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			}
 			sb.WriteString(captionText)
 			sb.WriteString("</a>")
-			println("Made link '" + sb.String() + "'.")
 		case mdList:
 			list := ""
 			for _, item := range n.nodes {
