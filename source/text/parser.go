@@ -280,7 +280,7 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 				ip.next()
 				ip.next()
 				link := []byte{}
-				for ; !ip.done() || !(ip.char() == ')') ; ip.next() {
+				for ; !(ip.done() || ip.char() == ')') ; ip.next() {
 					link = append(link, ip.char())					
 				}
 				ip.next()
