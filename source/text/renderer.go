@@ -2,6 +2,7 @@ package text
 
 import (
 	"reflect"
+	"regexp"
 	"strings"
 
 	"github.com/tim-hardcastle/pipefish/source/dtypes"
@@ -131,11 +132,12 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 		case mdInlineCode:
 			sb.WriteString(textWrapper[stInline](n.text))
 		case mdLink:
-			println("Rendering link.")
-			println("Link is", n.link)
-			println("Caption is", PpAst(n))
+			link := n.link 
+			if crosslinkRegex.MatchString(link) {
+				link = slugify(link)
+			}
 			sb.WriteString("<a href=\"")
-			sb.WriteString(n.link)
+			sb.WriteString(link)
 			sb.WriteString("\">")
 			captionText := ""
 			for _, text := range n.children() {
@@ -170,6 +172,28 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 		return sb.String()
 	}
 	return render
+}
+
+var nonAlphanumericRegex = regexp.MustCompile(`[^a-z0-9]+`)
+var crosslinkRegex = regexp.MustCompile(`\[(?P<text>[^\]]+)\]\((?P<path>(?:\.\.?\/|\/)?[a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)(?:#(?P<anchor>[a-zA-Z0-9_-]+))?\)`)
+
+
+// We assume this is a filename of the form `My file.md` or `My file.md#anchor`,
+// as verified using the regex defined above.
+func slugifyCrosslinkfunc(value string) string {
+	if ix := strings.Index(value, "#"); ix != -1 {
+		return slugify(value[0:ix]) + slugify(value[ix+1:])
+	}
+	return slugify(value)
+}
+
+func slugify(value string) string {
+	s := value[0:len(value)-3]
+	s = strings.ToLower(s)
+	s = strings.TrimSpace(s)
+	s = nonAlphanumericRegex.ReplaceAllString(s, "-")
+	s = strings.Trim(s, "-")
+	return "#" + s
 }
 
 // An enum for styles.
