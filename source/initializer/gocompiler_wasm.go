@@ -178,6 +178,6 @@ func GetDefaultDependencies() *compiler.Dependencies {
 		OutHandler:       vm.MakeSimpleOutHandler(os.Stdout, nil),
 		Environment:      values.Map{},
 		ExternalServices: map[string]*compiler.Compiler{},
-		MarkdownRenderer: text.GetTuiRenderer(92),
+		MarkdownRenderer: text.GetTuiRenderer(80),
 	}
 }

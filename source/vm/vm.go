@@ -301,7 +301,7 @@ loop:
 					switch vm.Mem[staticData.LogToLoc].T {
 					case vm.UsefulTypes.LogTo:
 						if vm.Mem[staticData.LogToLoc].V.(int) == 0 {
-							println(strings.TrimRight(trackingString, "\n") + "\n")
+							println(strings.TrimRight(trackingString, "\n"))
 						} else {
 							mdStr := vm.World.MarkdownRenderer(trackingString)
 							vm.World.OutHandle.Write(strings.TrimRight(mdStr, "\n") + "\n")

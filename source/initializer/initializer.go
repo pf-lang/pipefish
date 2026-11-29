@@ -1236,7 +1236,7 @@ func (iz *Initializer) compileEverythingElse() [][]labeledParsedCodeChunk { // T
 
 	serviceVariables := map[string]serviceVariableData{
 		"$_logging":         {loggingOptionsType, 1, altType(loggingOptionsType)},
-		"$_logTo":           {logToType, 0, logToTypes},
+		"$_logTo":           {logToType, 1, logToTypes},
 		"$_logTime":         {values.BOOL, false, altType(values.BOOL)},
 		"$_outputAs":        {outputOptionsType, 1, altType(outputOptionsType)},
 		"$_cliDirectory":    {values.STRING, dir, altType(values.STRING)},
