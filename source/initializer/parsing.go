@@ -200,6 +200,7 @@ func (iz *Initializer) addToNamespaceByFilename(thingsToImport []string) {
 // Besides the script being initialized, we want its namespace to contain NULL-namespaced
 // imports and the built-in Pipefish functions, interfaces, generics, etc.
 func (iz *Initializer) addToNamespace(thingsToImport []tokenizedCode) {
+	println("Doing addToNamespace")
 	for _, dec := range thingsToImport {
 		var pathTok token.Token
 		private := false
@@ -243,8 +244,10 @@ func (iz *Initializer) addToNamespace(thingsToImport []tokenizedCode) {
 			libBytes, _ := folder.ReadFile(filepath.ToSlash(path))
 			libDat = string(libBytes)
 		} else {
+			println("Calling GetSourceCode.")
 			libDat, e = GetSourceCode(iz.cp.Vm.World.FileSystem, path)
 			if e != nil && !settings.ThingsToIgnore.Contains(pathTok.Literal) {
+				println("Throwing error.")
 				iz.throw("init/null/path", &pathTok, pathTok.Literal, e.Error())
 				continue
 			}
