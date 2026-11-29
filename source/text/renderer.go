@@ -134,7 +134,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 		case mdLink:
 			link := n.link 
 			if crosslinkRegex.MatchString(link) {
-				link = slugify(link)
+				link = slugifyCrosslinkfunc(link)
 			}
 			sb.WriteString("<a href=\"")
 			sb.WriteString(link)
@@ -175,14 +175,14 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 }
 
 var nonAlphanumericRegex = regexp.MustCompile(`[^a-z0-9]+`)
-var crosslinkRegex = regexp.MustCompile(`\[(?P<text>[^\]]+)\]\((?P<path>(?:\.\.?\/|\/)?[a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)(?:#(?P<anchor>[a-zA-Z0-9_-]+))?\)`)
+var crosslinkRegex = regexp.MustCompile(`^[a-zA-Z0-9_ .-]+\.(?:md|markdown)(?:#[a-zA-Z0-9_-]+)?$`)
 
 
 // We assume this is a filename of the form `My file.md` or `My file.md#anchor`,
 // as verified using the regex defined above.
 func slugifyCrosslinkfunc(value string) string {
 	if ix := strings.Index(value, "#"); ix != -1 {
-		return slugify(value[0:ix]) + slugify(value[ix+1:])
+		return slugify(value[0:ix]) + value[ix:]
 	}
 	return slugify(value)
 }
