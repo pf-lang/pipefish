@@ -96,7 +96,7 @@ func (iz *Initializer) compileGo() {
 }
 
 func GetSourceCode(fs filesystem.FileSystem, scriptFilepath string) (string, error) {
-	
+	println("Called GetSourceCode.")
 	println("Type of file system is", reflect.TypeOf(fs).String())
 
 	var sourcebytes []byte
