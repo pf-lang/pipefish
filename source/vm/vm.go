@@ -301,10 +301,10 @@ loop:
 					trackingString := vm.TrackingToString([]TrackingData{newData})
 					switch vm.Mem[staticData.LogToLoc].T {
 					case vm.UsefulTypes.LogTo:
-						mdStr := text.GetTuiRenderer(92)(trackingString)
 						if vm.Mem[staticData.LogToLoc].V.(int) == 0 {
-							println(strings.TrimRight(mdStr, "\n") + "\n")
+							println(strings.TrimRight(trackingString, "\n") + "\n")
 						} else {
+							mdStr := vm.World.MarkdownRenderer(trackingString)
 							vm.World.OutHandle.Write(strings.TrimRight(mdStr, "\n") + "\n")
 						}
 					case values.STRING:
