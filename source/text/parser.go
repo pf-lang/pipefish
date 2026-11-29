@@ -229,7 +229,7 @@ const (
 )
 
 var stopAt = map[parserMode][]string{
-	pmText:   {"**", "*", "`", "<R>", "<Y>", "<G>", "<C>", "<B>", "<P>"},
+	pmText:   {"**", "*", "`", "[", "<R>", "<Y>", "<G>", "<C>", "<B>", "<P>"},
 	pmBold:   {"**"},
 	pmItalic: {"*"},
 	pmCaption: {"]"},
