@@ -210,7 +210,6 @@ func makeList(lines []string) mdList {
 type inlineParser struct {
 	line string
 	pos  int
-	bracketStack []int
 }
 
 type parserMode int
@@ -233,7 +232,7 @@ var stopAt = map[parserMode][]string{
 	pmText:   {"**", "*", "`", "<R>", "<Y>", "<G>", "<C>", "<B>", "<P>"},
 	pmBold:   {"**"},
 	pmItalic: {"*"},
-	pmCaption: {")"},
+	pmCaption: {"]"},
 	pmRed:    {"<0>"},
 	pmYellow: {"<0>"},
 	pmGreen:  {"<0>"},
@@ -273,6 +272,22 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 			italicized := ip.parse(pmItalic)
 			ip.next()
 			return []mdNode{mdFormat{stItalic, italicized}}
+		}
+		if pM == pmNone && ip.headIs("[") {
+			ip.next()
+			potentialCaption := ip.parse(pmCaption)
+			if ip.headIs("](") { // Then it is actually a caption.
+				ip.next()
+				ip.next()
+				link := []byte{}
+				for ; !ip.done() || !(ip.char() == ')') ; ip.next() {
+					link = append(link, ip.char())					
+				}
+				ip.next()
+				return []mdNode{mdLink{string(link), potentialCaption}}
+			}
+			// Otherwise it was just text that had a `[` in it.
+			return append([]mdNode{mdText{"["}}, potentialCaption...) 
 		}
 		if pM == pmNone && ip.headIs("<R>") {
 			ip.next()
@@ -339,17 +354,7 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 			pM = pmText
 		}
 
-		if ip.headIs("](") && len(ip.bracketStack) == 1 {
-			text := string(txt[0:len(txt)+ip.bracketStack[0]-ip.pos])
-			link := ip.line[ip.bracketStack[0]+1:ip.pos]
-			println("Text is '"+ text + "'.")
-			println("Link is '"+ link + "'.")
-			ip.next()
-			ip.next()
-			caption := ip.parse(pmCaption)
-			ip.next()
-			return []mdNode{mdText{text}, mdLink{link, caption}}
-		}
+		
 
 		// If we've hit some closing item we were looking for, then we return the text we
 		// accumulated as `mdText`, which may then be wrapped in something else by the caller.
@@ -374,7 +379,7 @@ func (ip *inlineParser) parseInlineCode() mdInlineCode {
 			break
 		}
 		code = append(code, ip.char())
-		ip.codeNext()
+		ip.next()
 	}
 	return mdInlineCode{string(code)}
 }
@@ -388,16 +393,6 @@ func (ip *inlineParser) char() byte {
 }
 
 func (ip *inlineParser) next() {
-	if ip.line[ip.pos] == '[' {
-		ip.bracketStack = append(ip.bracketStack, ip.pos)
-	}
-	if ip.line[ip.pos] == ']' && len(ip.bracketStack) > 0 {
-		ip.bracketStack = ip.bracketStack[0:len(ip.bracketStack)]
-	}
-	ip.pos = ip.pos + 1
-}
-
-func (ip *inlineParser) codeNext() {
 	ip.pos = ip.pos + 1
 }
 
@@ -411,5 +406,5 @@ func (ip *inlineParser) headIs(s string) bool {
 }
 
 func newInlineParser(raw string) inlineParser {
-	return inlineParser{raw, 0, []int{}}
+	return inlineParser{raw, 0}
 }
