@@ -129,9 +129,9 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 					sb.WriteString("<div class=\"vertical-break\"></div>")
 				}
 			case n.tag == "mermaid":
-				sb.WriteString("<pre class=\"mermaid\">")
+				sb.WriteString("<pre class=\"mermaid\">\n")
 				sb.WriteString(strings.Join(n.lines, "\n"))
-				sb.WriteString("</pre>")
+				sb.WriteString("\n</pre>")
 				println("Wrote html:\n\n", sb.String())		
 			default:
 				sb.WriteString(textWrapper[stCodeBlock](strings.Join(n.lines, "\n")))
