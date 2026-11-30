@@ -172,10 +172,10 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			}
 			sb.WriteString("<div class=\"")
 			sb.WriteString(n.flavor)
-			sb.WriteString("\"><h3>")
+			sb.WriteString("\"><p class=\"alert-title\">")
 			sb.WriteString(strings.ToUpper(n.flavor[:1]))
 			sb.WriteString(n.flavor[1:])
-			sb.WriteString("</h3><p>")
+			sb.WriteString("</p><p>")
 			sb.WriteString(result)
 			sb.WriteString("</p></div>")
 		case mdParagraph:
