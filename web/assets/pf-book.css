@@ -752,7 +752,7 @@ table {
     width: 100%;
     margin: var(--space-l) 0;
 
-    border: 1px solid var(--table-border);
+    border: 1px solid var(--link);
     border-radius: 5px;
 
     border-collapse: separate;
@@ -762,11 +762,6 @@ table {
 
     --table-divider: light-dark(
         color-mix(in srgb, var(--border) 75%, var(--text)),
-        var(--link)
-    );
-
-    --table-border: light-dark(
-        color-mix(in srgb, var(--border) 55%, var(--text)),
         var(--link)
     );
 }
@@ -782,7 +777,7 @@ td {
 }
 
 thead th {
-    border-bottom: 1px solid var(--table-border);
+    border-bottom: 1px solid var(--link);
 }
 
 tr > :last-child {
