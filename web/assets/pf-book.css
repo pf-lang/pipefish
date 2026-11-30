@@ -752,20 +752,16 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin: var(--space-l) 0;
+
+    border: 1px solid var(--border);
 }
 
 th,
 td {
     padding: .55rem .7rem;
     text-align: left;
-    border-bottom: 1px solid var(--border);
-}
 
-thead th {
-    font-family: var(--font-ui);
-    font-size: .85rem;
-    font-weight: 400;
-    border-bottom: 2px solid var(--link);
+    border: 1px solid var(--border);
 }
 
 tbody tr:hover {
@@ -775,7 +771,6 @@ tbody tr:hover {
         transparent
     );
 }
-
 
 /* ------------------------------------------------------------
    Alerts

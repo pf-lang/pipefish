@@ -219,7 +219,6 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			}
 			sb.WriteString("</tbody>\n")
 			sb.WriteString("</table>\n")
-			println("Generated table:\n\n" + sb.String())
 		case mdText:
 			return n.text
 		default:
