@@ -749,6 +749,17 @@ blockquote footer {
    ------------------------------------------------------------ */
 
 table {
+    width: 100%;
+    margin: var(--space-l) 0;
+
+    border: 1px solid var(--table-border);
+    border-radius: 5px;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    overflow: hidden;
+
     --table-divider: light-dark(
         color-mix(in srgb, var(--border) 75%, var(--text)),
         var(--link)
@@ -758,17 +769,19 @@ table {
         color-mix(in srgb, var(--border) 55%, var(--text)),
         var(--link)
     );
-
-    border: 1px solid var(--table-border);
 }
 
 th,
 td {
+    padding: .55rem .7rem;
+    text-align: left;
+    font-weight: 400;
+
     border-right: 1px solid var(--table-divider);
     border-bottom: 1px solid var(--table-divider);
 }
 
-th {
+thead th {
     border-bottom: 1px solid var(--table-border);
 }
 
