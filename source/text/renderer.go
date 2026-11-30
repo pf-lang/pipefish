@@ -70,6 +70,19 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 		sb := &builder
 		sep := ""
 		switch n := n.(type) {
+		case mdAlert:
+			result := ""
+			for _, text := range n.nodes {
+				result = result + render(text)
+			}
+			sb.WriteString("<div class=\"")
+			sb.WriteString(n.flavor)
+			sb.WriteString("\"><p class=\"alert-title\">")
+			sb.WriteString(strings.ToUpper(n.flavor[:1]))
+			sb.WriteString(n.flavor[1:])
+			sb.WriteString("</p><p>")
+			sb.WriteString(result)
+			sb.WriteString("</p></div>")
 		case mdBlockQuote:
 			result := ""
 			for _, text := range n.nodes {
@@ -165,25 +178,48 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				sep = "\n"
 			}
 			sb.WriteString(textWrapper[stList](list))
-		case mdAlert:
-			result := ""
-			for _, text := range n.nodes {
-				result = result + render(text)
-			}
-			sb.WriteString("<div class=\"")
-			sb.WriteString(n.flavor)
-			sb.WriteString("\"><p class=\"alert-title\">")
-			sb.WriteString(strings.ToUpper(n.flavor[:1]))
-			sb.WriteString(n.flavor[1:])
-			sb.WriteString("</p><p>")
-			sb.WriteString(result)
-			sb.WriteString("</p></div>")
 		case mdParagraph:
 			result := ""
 			for _, text := range n.nodes {
 				result = result + render(text)
 			}
 			sb.WriteString(textWrapper[stParagraph](result))
+		case mdTable:
+			sb.WriteString("<table>\n")
+			sb.WriteString("<thead>\n")
+			sb.WriteString("<tr>")
+			for i, el := range n.headings {
+				sb.WriteString("<th align=\"")
+				sb.WriteString(n.alignment[i])
+				sb.WriteString("\">")
+				itemText := ""
+				for _, text := range el {
+					itemText = itemText + render(text)
+				}
+				sb.WriteString(itemText)
+				sb.WriteString("</th>")
+			}
+			sb.WriteString("</tr>\n")
+			sb.WriteString("</thead>\n")
+			sb.WriteString("<tbody>\n")
+			for _, row := range n.rows {
+				sb.WriteString("<tr>")
+				for i, el := range row {
+					sb.WriteString("<td align=\"")
+					sb.WriteString(n.alignment[i])
+					sb.WriteString("\">")
+					itemText := ""
+					for _, text := range el {
+						itemText = itemText + render(text)
+					}
+					sb.WriteString(itemText)
+					sb.WriteString("</td>")
+				}
+				sb.WriteString("</tr>\n")
+			}
+			sb.WriteString("</tbody>\n")
+			sb.WriteString("</table>\n")
+			println("Generated table:\n\n" + sb.String())
 		case mdText:
 			return n.text
 		default:

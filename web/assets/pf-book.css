@@ -748,42 +748,32 @@ blockquote footer {
    Tables
    ------------------------------------------------------------ */
 
-pf-page table {
+table {
     width: 100%;
-
     border-collapse: collapse;
-
-    margin:
-        var(--space-l)
-        0;
+    margin: var(--space-l) 0;
 }
 
-pf-page th,
-pf-page td {
-    padding:
-        .55rem
-        .7rem;
-
+th,
+td {
+    padding: .55rem .7rem;
     text-align: left;
-
     border-bottom: 1px solid var(--border);
 }
 
-pf-page th {
+thead th {
     font-family: var(--font-ui);
     font-size: .85rem;
     font-weight: 400;
-
     border-bottom: 2px solid var(--link);
 }
 
-pf-page tbody tr:hover {
-    background:
-        color-mix(
-            in srgb,
-            var(--link) 4%,
-            transparent
-        );
+tbody tr:hover {
+    background: color-mix(
+        in srgb,
+        var(--link) 4%,
+        transparent
+    );
 }
 
 

@@ -14,11 +14,11 @@ const (
 	mdGettingParagraph
 	mdGettingCodeBlock
 	mdGettingCliBlock
-	mdGettingQuote
+	mdGettingBlockQuote
 	mdGettingList
 	mdGettingHeading
 	mdGettingAlert
-	mdEnd
+	mdGettingTable
 )
 
 // As a pre-processing step, this inserts '⏎' characters where we need to insert a line break.
@@ -114,7 +114,7 @@ mainloop:
 			if mode == mdGettingAlert {
 				newMode = mdGettingAlert
 			} else {
-				newMode = mdGettingQuote
+				newMode = mdGettingBlockQuote
 			}
 		case Head(line, "```tui"):
 			newMode = mdGettingCliBlock
@@ -125,6 +125,8 @@ mainloop:
 				metadata = line[3:]
 				newMode = mdGettingCodeBlock
 			}
+		case Head(line, "| "):
+			newMode = mdGettingTable
 		}
 		if newMode == mode {
 			accumulator = append(accumulator, line)
@@ -150,12 +152,14 @@ mainloop:
 				metadata = ""
 			case mdGettingCliBlock:
 				docNodes = append(docNodes, makeCliBlock(accumulator))
-			case mdGettingQuote:
+			case mdGettingBlockQuote:
 				docNodes = append(docNodes, makeQuote(accumulator))
 			case mdGettingAlert:
 				docNodes = append(docNodes, makeAlert(alertFlavor, accumulator))
 			case mdGettingList:
 				docNodes = append(docNodes, makeList(accumulator))
+			case mdGettingTable:
+				docNodes = append(docNodes, makeTable(accumulator))
 			}
 		}
 
@@ -230,6 +234,40 @@ func makeAlert(flavor string, lines []string) mdAlert {
 	}
 	ip := newInlineParser(note)
 	return mdAlert{flavor, ip.parseAll()}
+}
+
+func makeTable(lines []string) mdTable {
+	header := parseColumns(lines[0])
+	alignments := []string{}
+	for _, el := range getColumns(lines[1]) {
+		thingToAdd := "left"
+		switch {
+		case el[0] == ':' && el[len(el)-1] == ':':
+			thingToAdd = "center"
+		case el[len(el)-1] == ':':
+			thingToAdd = "right"
+		}
+		alignments = append(alignments, thingToAdd)
+	}
+	rows := [][][]mdNode{}
+	for _, line := range lines[2:] {
+		rows = append(rows, parseColumns(line))
+	}
+	return mdTable{header, alignments, rows}
+}
+
+func getColumns(line string) []string {
+	return strings.Split(strings.Trim(line, "|"), "|")
+}
+
+func parseColumns(line string) [][]mdNode {
+	elements := getColumns(line)
+	result := [][]mdNode{}
+	for _, el := range elements {
+		ip := newInlineParser(el)
+		result = append(result, ip.parseAll())
+	}
+	return result
 }
 
 // *****************************************************
