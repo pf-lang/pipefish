@@ -83,6 +83,13 @@ type mdListItem struct {
 
 func (n mdListItem) children() []mdNode { return n.nodes }
 
+type mdAlert struct {
+	flavor string // I.e. "note", "tip", "warning"
+	nodes  []mdNode
+}
+
+func (n mdAlert) children() []mdNode { return n.nodes }
+
 // Paragraph.
 type mdParagraph struct {
 	nodes []mdNode

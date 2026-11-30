@@ -17,6 +17,7 @@ const (
 	mdGettingQuote
 	mdGettingList
 	mdGettingHeading
+	mdGettingAlert
 	mdEnd
 )
 
@@ -76,13 +77,17 @@ func Justify(width int, text string) string {
 	return justifiedText
 }
 
-// The block parser.
+// *****************************************************
+// * The block parser.                                *
+// *****************************************************
+
 func Parse(raw string) mdDocument {
 	lines := strings.Split(raw, "\n")
 	docNodes := []mdNode{}
 	accumulator := []string{}
 	mode := mdUnassigned
-	var metadata string
+	metadata := ""
+	alertFlavor := ""
 mainloop:
 	for i := range len(lines) + 1 {
 		line := ""
@@ -100,8 +105,15 @@ mainloop:
 			newMode = mdGettingHeading
 		case Head(line, "* ") || Head(line, "- ") || Head(line, "+ "):
 			newMode = mdGettingList
+		case Head(line, "> [!NOTE]") || Head(line, "> [!TIP]") || Head(line, "> [!IMPORTANT]") ||
+			Head(line, "> [!WARNING]") || Head(line, "> [!CAUTION]"):
+			trimmedLine := strings.TrimSpace(line)
+			alertFlavor = strings.ToLower(trimmedLine[4 : len(trimmedLine)-1])
+			newMode = mdGettingAlert
 		case Head(line, "> "):
-			newMode = mdGettingQuote
+			if mode != mdGettingAlert {
+				newMode = mdGettingQuote
+			}
 		case Head(line, "```tui"):
 			newMode = mdGettingCliBlock
 		case Head(line, "```"):
@@ -138,6 +150,8 @@ mainloop:
 				docNodes = append(docNodes, makeCliBlock(accumulator))
 			case mdGettingQuote:
 				docNodes = append(docNodes, makeQuote(accumulator))
+			case mdGettingAlert:
+				docNodes = append(docNodes, makeAlert(alertFlavor, accumulator))
 			case mdGettingList:
 				docNodes = append(docNodes, makeList(accumulator))
 			}
@@ -205,7 +219,20 @@ func makeList(lines []string) mdList {
 	return mdList{items}
 }
 
-// The inline parser.
+func makeAlert(flavor string, lines []string) mdAlert {
+	note := ""
+	sep := ""
+	for _, line := range lines[1:] {
+		note = note + sep + line[2:]
+		sep = " "
+	}
+	ip := newInlineParser(note)
+	return mdAlert{flavor, ip.parseAll()}
+}
+
+// *****************************************************
+// * The inline parser.                                *
+// *****************************************************
 
 type inlineParser struct {
 	line string
