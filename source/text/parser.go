@@ -111,7 +111,9 @@ mainloop:
 			alertFlavor = strings.ToLower(trimmedLine[4 : len(trimmedLine)-1])
 			newMode = mdGettingAlert
 		case Head(line, "> "):
-			if mode != mdGettingAlert {
+			if mode == mdGettingAlert {
+				newMode = mdGettingAlert
+			} else {
 				newMode = mdGettingQuote
 			}
 		case Head(line, "```tui"):
