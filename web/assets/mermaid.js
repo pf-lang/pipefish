@@ -5,9 +5,20 @@ async function getMermaid() {
         mermaidPromise = import(
             "https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs"
         ).then(({ default: mermaid }) => {
+            const dark =
+                document.documentElement.dataset.theme === "dark";
+
             mermaid.initialize({
                 startOnLoad: false,
-                securityLevel: "strict"
+                securityLevel: "strict",
+
+                theme: dark
+                    ? "redux-dark-color"
+                    : "redux-color",
+
+                flowchart: {
+                    minNodeWidth: 0
+                }
             });
 
             return mermaid;
