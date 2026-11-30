@@ -10,6 +10,28 @@ type mdNode interface {
 	children() []mdNode
 }
 
+// An alert.
+type mdAlert struct {
+	flavor string // I.e. "note", "tip", "warning"
+	nodes  []mdNode
+}
+
+func (n mdAlert) children() []mdNode { return n.nodes }
+
+// A blockquote.
+type mdBlockQuote struct {
+	nodes []mdNode
+}
+
+func (n mdBlockQuote) children() []mdNode { return n.nodes }
+
+// A CLI code block.
+type mdCliBlock struct {
+	lines []string
+}
+
+func (n mdCliBlock) children() []mdNode { return nil }
+
 // A code block.
 type mdCodeBlock struct {
 	tag   string
@@ -19,19 +41,19 @@ type mdCodeBlock struct {
 
 func (n mdCodeBlock) children() []mdNode { return nil }
 
-// A CLI code block.
-type mdCliBlock struct {
-	lines []string
-}
-
-func (n mdCliBlock) children() []mdNode { return nil }
-
 // The root node.
 type mdDocument struct {
 	nodes []mdNode
 }
 
 func (n mdDocument) children() []mdNode { return n.nodes }
+
+// Failure to parse.
+type mdFailure struct {
+	text string
+}
+
+func (n mdFailure) children() []mdNode { return nil }
 
 // Formatted text.
 type mdFormat struct {
@@ -83,26 +105,13 @@ type mdListItem struct {
 
 func (n mdListItem) children() []mdNode { return n.nodes }
 
-type mdAlert struct {
-	flavor string // I.e. "note", "tip", "warning"
-	nodes  []mdNode
-}
-
-func (n mdAlert) children() []mdNode { return n.nodes }
-
-// Paragraph.
+// A paragraph.
 type mdParagraph struct {
 	nodes []mdNode
 }
 
 func (n mdParagraph) children() []mdNode { return n.nodes }
 
-// A quotation block.
-type mdBlockQuote struct {
-	nodes []mdNode
-}
-
-func (n mdBlockQuote) children() []mdNode { return n.nodes }
 
 // Plain text.
 type mdText struct {
@@ -115,6 +124,15 @@ var styleMap = map[mdStyle]string{
 	stBold:   "bold",
 	stItalic: "italic",
 }
+
+// A table.
+type mdTable struct {
+	headings  [][]mdNode
+	alignment []string
+	rows      [][][]mdNode
+}
+
+func (n mdTable) children() []mdNode { return nil }
 
 // Prettyprinter.
 
