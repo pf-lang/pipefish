@@ -136,7 +136,6 @@ class PfWriter extends PfPage {
 
         rendered.innerHTML =
             window.pipefishRenderMdAsHtml(this.markdown);
-        await renderMermaid(rendered);
 
         const editor = document.createElement("textarea");
 
@@ -222,6 +221,7 @@ class PfWriter extends PfPage {
         }
 
         this.append(rendered, editor, toggle);
+        await renderMermaid(rendered);
 
         edgeToggle.setMode(false);
     }
