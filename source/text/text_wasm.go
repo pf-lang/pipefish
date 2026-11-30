@@ -46,10 +46,6 @@ func InlineCode(s string) string {
 	return color(s, "code")
 }
 
-func BlockQuote(s string) string {
-	return color(s, "blockquote")
-}
-
 func color(s, c string) string {
 	return("<span class = \"" + c + "\">" + s + "</span>")
 }

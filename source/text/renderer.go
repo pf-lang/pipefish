@@ -75,7 +75,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			for _, text := range n.nodes {
 				result = result + render(text)
 			}
-			sb.WriteString("<div class=\"blockquote\">" + result + "</div>")
+			sb.WriteString("<blockquote>" + result + "</blockquote>")
 		case mdCliBlock:
 			result := ""
 			for _, line := range n.lines {
@@ -234,7 +234,6 @@ var defaultSettings = map[mdStyle]func(string) string{
 	stBold:       Bold,
 	stItalic:     Italic,
 	stInline:     InlineCode,
-	stBlockQuote: BlockQuote, 
 	stRed:        Red,
 	stYellow:     Yellow,
 	stGreen:      Green,
