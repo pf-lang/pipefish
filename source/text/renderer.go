@@ -1,5 +1,7 @@
 package text
 
+// This is the bit that knows how to render a page of a pf-book.
+
 import (
 	"reflect"
 	"regexp"
@@ -68,6 +70,12 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 		sb := &builder
 		sep := ""
 		switch n := n.(type) {
+		case mdBlockQuote:
+			result := ""
+			for _, text := range n.nodes {
+				result = result + render(text)
+			}
+			sb.WriteString("<span class = \"blockquote\">" + result + "</span>")
 		case mdCliBlock:
 			result := ""
 			for _, line := range n.lines {
@@ -115,7 +123,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				sb.WriteString(render(block))
 				sep = "\n\n"
 			}
-				case mdFormat:
+		case mdFormat:
 			for _, text := range n.nodes {
 				if plain, ok := text.(mdText); ok {
 					sb.WriteString(textWrapper[n.style](plain.text))
@@ -132,7 +140,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 		case mdInlineCode:
 			sb.WriteString(textWrapper[stInline](n.text))
 		case mdLink:
-			link := n.link 
+			link := n.link
 			if crosslinkRegex.MatchString(link) {
 				link = slugifyCrosslinkfunc(link)
 			}
@@ -163,12 +171,6 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				result = result + render(text)
 			}
 			sb.WriteString(textWrapper[stParagraph](result))
-		case mdQuote:
-			result := ""
-			for _, text := range n.nodes {
-				result = result + render(text)
-			}
-			sb.WriteString("<span class = \"blockquote\">" + result + "</span>")
 		case mdText:
 			return n.text
 		default:
@@ -182,7 +184,6 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 var nonAlphanumericRegex = regexp.MustCompile(`[^a-z0-9]+`)
 var crosslinkRegex = regexp.MustCompile(`^[a-zA-Z0-9_ .-]+\.(?:md|markdown)(?:#[a-zA-Z0-9_-]+)?$`)
 
-
 // We assume this is a filename of the form `My file.md` or `My file.md#anchor`,
 // as verified using the regex defined above.
 func slugifyCrosslinkfunc(value string) string {
@@ -193,7 +194,7 @@ func slugifyCrosslinkfunc(value string) string {
 }
 
 func slugify(value string) string {
-	s := value[0:len(value)-3]
+	s := value[0 : len(value)-3]
 	s = strings.ToLower(s)
 	s = strings.TrimSpace(s)
 	s = nonAlphanumericRegex.ReplaceAllString(s, "-")
@@ -214,7 +215,7 @@ const (
 	stIde
 	stCodeBlock
 	stTuiBlock
-	stQuote
+	stBlockQuote
 	stH1
 	stH2
 	stH3
@@ -229,28 +230,19 @@ const (
 )
 
 var defaultSettings = map[mdStyle]func(string) string{
-	stParagraph: Paragraph,
-	stBold:      Bold,
-	stItalic:    Italic,
-	stInline:    InlineCode,
-	stRed:       Red,
-	stYellow:    Yellow,
-	stGreen:     Green,
-	stCyan:      Cyan,
-	stBlue:      Blue,
-	stPurple:    Purple,
-	stList:      List,
-	stListItem:  ListItem,
-}
-
-func getTerminalRenderer(width int) map[mdStyle]func(string) string {
-	terminalSettings := map[mdStyle]func(s string) string{
-		stH1: H1WithWidth(width),
-		stH2: H2WithWidth(width),
-		stH3: H3WithWidth(width),
-		stH4: H4WithWidth(width),
-	}
-	return merge(defaultSettings, terminalSettings)
+	stParagraph:  Paragraph,
+	stBold:       Bold,
+	stItalic:     Italic,
+	stInline:     InlineCode,
+	stBlockQuote: BlockQuote, 
+	stRed:        Red,
+	stYellow:     Yellow,
+	stGreen:      Green,
+	stCyan:       Cyan,
+	stBlue:       Blue,
+	stPurple:     Purple,
+	stList:       List,
+	stListItem:   ListItem,
 }
 
 func merge(maps ...map[mdStyle]func(string) string) map[mdStyle]func(string) string {
