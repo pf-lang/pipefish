@@ -23,6 +23,7 @@ class PfPage extends HTMLElement {
     }
 
     async load() {
+        console.log("PF-PAGE LOAD", Date.now());
         await window.pipefishReady;
 
         const src = this.getAttribute("src");
@@ -45,6 +46,7 @@ class PfPage extends HTMLElement {
 
         this.innerHTML = window.pipefishRenderMdAsHtml(markdown);
 
+        console.log("ABOUT TO RENDER MERMAID");
         await renderMermaid(this);
 
         await this.buildEmbeddedElements();
