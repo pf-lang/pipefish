@@ -24,6 +24,7 @@
     --syntax-control: #4b69c6;
     --syntax-comment: #aaaaaa;
     --syntax-docstring: #965d27;
+    --syntax-logging: #aa3731;
 
     /* Bracket colours. */
 
@@ -102,6 +103,7 @@
     --syntax-control: #c586c0;
     --syntax-comment: #6a9955;
     --syntax-docstring: #569cd6;
+    --syntax-logging: #dcdcaa;
 
     --bracket-0: #ffd700;
     --bracket-1: #da70d6;
@@ -156,6 +158,10 @@
 
 .docstring {
     color: var(--syntax-docstring);
+}
+
+.logging {
+    color: var(--syntax-logging);
 }
 
 .bracket-0 {

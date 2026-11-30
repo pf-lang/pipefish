@@ -85,6 +85,10 @@ func highlightGivenWrapper(code []rune, wrapper highlightWrapper) string {
 		case runes.CurrentRune() == '~' && runes.PeekRune() == '~':
 			result := "~" + runes.ReadComment()
 			out.WriteString(wrapper.wrap(result, "docstring"))
+		// A logging statement.
+		case runes.CurrentRune() == '\\' && runes.PeekRune() == '\\':
+			result := "\\" + runes.ReadComment()
+			out.WriteString(wrapper.wrap(result, "logging"))	
 		// Or a snippet.
 		case runes.CurrentRune() == '-' && runes.PeekRune() == '-':
 			out.WriteString(wrapper.wrap("--", "reserved"))
