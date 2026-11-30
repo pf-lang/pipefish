@@ -788,44 +788,138 @@ pf-page tbody tr:hover {
 
 
 /* ------------------------------------------------------------
-   Notes
+   Alerts
    ------------------------------------------------------------ */
 
 .note,
-.warning,
 .tip,
 .important,
-.example {
-    margin:
-        var(--space-l)
-        0;
+.warning,
+.caution {
+    margin: 18px 0;
+    padding: 4px 0 4px 14px;
 
-    padding:
-        var(--space-m)
-        var(--space-l);
+    border-left: 3px solid var(--alert-border);
 
-    background:
-        color-mix(
-            in srgb,
-            var(--paper) 85%,
-            var(--link)
-        );
+    --alert-title: light-dark(
+        var(--alert-title-light),
+        var(--alert-title-dark)
+    );
 
-    border-left: 3px solid var(--link);
-
-    border-radius:
-        0
-        var(--radius)
-        var(--radius)
-        0;
+    --alert-border: light-dark(
+        var(--alert-border-light),
+        var(--alert-border-dark)
+    );
 }
 
-.note > :first-child,
-.warning > :first-child,
-.tip > :first-child,
-.important > :first-child,
-.example > :first-child {
+/* Title */
+
+.alert-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin: 0 0 10px;
+
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 600;
+
+    color: var(--alert-title);
+}
+
+/* Icon */
+
+.alert-title::before {
+    content: "";
+    display: inline-block;
+
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+
+    background-color: currentColor;
+
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+}
+
+/* Body */
+
+.note > .alert-title + *,
+.tip > .alert-title + *,
+.important > .alert-title + *,
+.warning > .alert-title + *,
+.caution > .alert-title + * {
     margin-top: 0;
+}
+
+.note > :last-child,
+.tip > :last-child,
+.important > :last-child,
+.warning > :last-child,
+.caution > :last-child {
+    margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------
+   Individual alert types
+   ------------------------------------------------------------ */
+
+.note {
+    --alert-title-light: #0969da;
+    --alert-border-light: #0969da;
+    --alert-title-dark: #4493f8;
+    --alert-border-dark: #1f6feb;
+}
+
+.note .alert-title::before {
+    mask-image: url("/assets/icons/info-16.svg");
+}
+
+.tip {
+    --alert-title-light: #1a7f37;
+    --alert-border-light: #1f883d;
+    --alert-title-dark: #3fb950;
+    --alert-border-dark: #238636;
+}
+
+.tip .alert-title::before {
+    mask-image: url("/assets/icons/light-bulb-16.svg");
+}
+
+.important {
+    --alert-title-light: #8250df;
+    --alert-border-light: #8250df;
+    --alert-title-dark: #ab7df8;
+    --alert-border-dark: #8957e5;
+}
+
+.important .alert-title::before {
+    mask-image: url("/assets/icons/report-16.svg");
+}
+
+.warning {
+    --alert-title-light: #9a6700;
+    --alert-border-light: #9a6700;
+    --alert-title-dark: #d29922;
+    --alert-border-dark: #9e6a03;
+}
+
+.warning .alert-title::before {
+    mask-image: url("/assets/icons/alert-16.svg");
+}
+
+.caution {
+    --alert-title-light: #d1242f;
+    --alert-border-light: #cf222e;
+    --alert-title-dark: #f85149;
+    --alert-border-dark: #da3633;
+}
+
+.caution .alert-title::before {
+    mask-image: url("/assets/icons/stop-16.svg");
 }
 
 
