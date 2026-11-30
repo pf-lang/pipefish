@@ -1,4 +1,5 @@
 import "./pf-ide.js";
+import { renderMermaid } from "./assets/mermaid.js";
 
 class PfPage extends HTMLElement {
     static get observedAttributes() {
@@ -43,6 +44,9 @@ class PfPage extends HTMLElement {
         const markdown = await response.text();
 
         this.innerHTML = window.pipefishRenderMdAsHtml(markdown);
+
+        await renderMermaid(this);
+
         await this.buildEmbeddedElements();
 
         const h1 = document.createElement("h1");
