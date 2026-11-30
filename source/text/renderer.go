@@ -106,12 +106,13 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			}
 			sb.WriteString(textWrapper[stTuiBlock](result))
 		case mdCodeBlock:
-			result := ""
-			for _, line := range n.lines {
-				result = result + sep + codeHighlighter(line)
-				sep = "\n"
-			}
-			if dtypes.SetOf("pf-coder", "pf-editor", "pf-ide", "pf-reader", "pf-service", "pf-tui").Contains(n.tag) {
+			switch{
+			case dtypes.SetOf("pf-coder", "pf-editor", "pf-ide", "pf-reader", "pf-service", "pf-tui").Contains(n.tag) :
+				result := ""
+				for _, line := range n.lines {
+					result = result + sep + codeHighlighter(line)
+					sep = "\n"
+				}
 				if n.tag != "pf-service" {
 					sb.WriteString("<div class=\"vertical-break\"></div>")
 				}
@@ -127,8 +128,12 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				if n.tag != "pf-service" {
 					sb.WriteString("<div class=\"vertical-break\"></div>")
 				}
-			} else {
-				sb.WriteString(textWrapper[stCodeBlock](result))
+			case n.tag == "mermaid":
+				sb.WriteString("<pre class=\"mermaid\">")
+				sb.WriteString(strings.Join(n.lines, "\n"))
+				sb.WriteString("</pre>")		
+			default:
+				sb.WriteString(textWrapper[stCodeBlock](strings.Join(n.lines, "\n")))
 			}
 		case mdDocument:
 			for _, block := range n.nodes {
