@@ -48,6 +48,11 @@ func InlineCode(s string) string {
 		RESET_BACKGROUND + RESET_FOREGROUND
 }
 
+// TODO --- something.
+func BlockQuote(s string) string {
+	return s
+}
+
 func List(s string) string {
 	return s
 }
@@ -67,4 +72,14 @@ func GetTuiRenderer(width int) func(string) string {
 
 func NewTerminalRenderer(highlighter func(string) string, width int) Renderer {
 	return NewRenderer(MakeRenderFunction(getTerminalRenderer(width), highlighter), width, "\n")
+}
+
+func getTerminalRenderer(width int) map[mdStyle]func(string) string {
+	terminalSettings := map[mdStyle]func(s string) string{
+		stH1: H1WithWidth(width),
+		stH2: H2WithWidth(width),
+		stH3: H3WithWidth(width),
+		stH4: H4WithWidth(width),
+	}
+	return merge(defaultSettings, terminalSettings)
 }

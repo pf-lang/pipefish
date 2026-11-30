@@ -46,6 +46,10 @@ func InlineCode(s string) string {
 	return color(s, "code")
 }
 
+func BlockQuote(s string) string {
+	return color(s, "blockquote")
+}
+
 func color(s, c string) string {
 	return("<span class = \"" + c + "\">" + s + "</span>")
 }
@@ -84,7 +88,6 @@ func getBookHtml() map[mdStyle]func(string) string {
 			return "" +
 				`<div class="code-block">
 	<div class="code-header">
-	<span class="code-language">Pipefish</span>
 	<button class="code-copy" type="button">Copy</button>
 	</div>
 	<pre><code class="language-pipefish">` + s + `</code></pre>

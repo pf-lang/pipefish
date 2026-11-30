@@ -63,7 +63,7 @@ func (n mdLineBreak) children() []mdNode { return nil }
 
 // A link.
 type mdLink struct {
-	link string
+	link    string
 	caption []mdNode
 }
 
@@ -91,11 +91,11 @@ type mdParagraph struct {
 func (n mdParagraph) children() []mdNode { return n.nodes }
 
 // A quotation block.
-type mdQuote struct {
+type mdBlockQuote struct {
 	nodes []mdNode
 }
 
-func (n mdQuote) children() []mdNode { return n.nodes }
+func (n mdBlockQuote) children() []mdNode { return n.nodes }
 
 // Plain text.
 type mdText struct {
@@ -121,7 +121,7 @@ var mdFlavors = map[reflect.Type]string{
 	reflect.TypeFor[mdList]():       "link",
 	reflect.TypeFor[mdList]():       "list",
 	reflect.TypeFor[mdListItem]():   "item",
-	reflect.TypeFor[mdQuote]():      "quote",
+	reflect.TypeFor[mdBlockQuote](): "quote",
 	reflect.TypeFor[mdParagraph]():  "par",
 	reflect.TypeFor[mdText]():       "text",
 }

@@ -62,7 +62,7 @@ func Justify(width int, text string) string {
 				lineLengthCount = lineLengthCount + wordLength
 			case Tail(word, "<0>"):
 				line = line + word
-				lineLengthCount = lineLengthCount + wordLength-3
+				lineLengthCount = lineLengthCount + wordLength - 3
 			default:
 				justifiedText = justifiedText + line + "⏎"
 				line = word
@@ -184,7 +184,7 @@ func makeCliBlock(lines []string) mdCliBlock {
 	return mdCliBlock{lines}
 }
 
-func makeQuote(lines []string) mdQuote {
+func makeQuote(lines []string) mdBlockQuote {
 	quote := ""
 	sep := ""
 	for _, line := range lines {
@@ -192,7 +192,7 @@ func makeQuote(lines []string) mdQuote {
 		sep = " "
 	}
 	ip := newInlineParser(quote)
-	return mdQuote{ip.parseAll()}
+	return mdBlockQuote{ip.parseAll()}
 }
 
 func makeList(lines []string) mdList {
@@ -229,16 +229,16 @@ const (
 )
 
 var stopAt = map[parserMode][]string{
-	pmText:   {"**", "*", "`", "[", "<R>", "<Y>", "<G>", "<C>", "<B>", "<P>"},
-	pmBold:   {"**"},
-	pmItalic: {"*"},
+	pmText:    {"**", "*", "`", "[", "<R>", "<Y>", "<G>", "<C>", "<B>", "<P>"},
+	pmBold:    {"**"},
+	pmItalic:  {"*"},
 	pmCaption: {"]"},
-	pmRed:    {"<0>"},
-	pmYellow: {"<0>"},
-	pmGreen:  {"<0>"},
-	pmCyan:   {"<0>"},
-	pmBlue:   {"<0>"},
-	pmPurple: {"<0>"},
+	pmRed:     {"<0>"},
+	pmYellow:  {"<0>"},
+	pmGreen:   {"<0>"},
+	pmCyan:    {"<0>"},
+	pmBlue:    {"<0>"},
+	pmPurple:  {"<0>"},
 }
 
 func (ip *inlineParser) parseAll() []mdNode {
@@ -280,14 +280,14 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 				ip.next()
 				ip.next()
 				link := []byte{}
-				for ; !(ip.done() || ip.char() == ')') ; ip.next() {
-					link = append(link, ip.char())					
+				for ; !(ip.done() || ip.char() == ')'); ip.next() {
+					link = append(link, ip.char())
 				}
 				ip.next()
 				return []mdNode{mdLink{string(link), potentialCaption}}
 			}
 			// Otherwise it was just text that had a `[` in it.
-			return append([]mdNode{mdText{"["}}, potentialCaption...) 
+			return append([]mdNode{mdText{"["}}, potentialCaption...)
 		}
 		if pM == pmNone && ip.headIs("<R>") {
 			ip.next()
@@ -353,8 +353,6 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 		if pM == pmNone {
 			pM = pmText
 		}
-
-		
 
 		// If we've hit some closing item we were looking for, then we return the text we
 		// accumulated as `mdText`, which may then be wrapped in something else by the caller.
