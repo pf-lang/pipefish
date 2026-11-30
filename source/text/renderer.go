@@ -132,7 +132,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				sb.WriteString("<pre class=\"mermaid\">\n")
 				sb.WriteString(strings.Join(n.lines, "\n"))
 				sb.WriteString("\n</pre>")
-				println("Wrote html:\n\n", sb.String())		
+				println("Wrote html:\n\n" + sb.String())		
 			default:
 				sb.WriteString(textWrapper[stCodeBlock](strings.Join(n.lines, "\n")))
 			}
