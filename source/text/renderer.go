@@ -163,6 +163,12 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				result = result + render(text)
 			}
 			sb.WriteString(textWrapper[stParagraph](result))
+		case mdQuote:
+			result := ""
+			for _, text := range n.nodes {
+				result = result + render(text)
+			}
+			sb.WriteString("<span class = \"blockquote\">" + result + "</span>")
 		case mdText:
 			return n.text
 		default:
@@ -208,6 +214,7 @@ const (
 	stIde
 	stCodeBlock
 	stTuiBlock
+	stQuote
 	stH1
 	stH2
 	stH3
