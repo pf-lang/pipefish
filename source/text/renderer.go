@@ -165,6 +165,13 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				sep = "\n"
 			}
 			sb.WriteString(textWrapper[stList](list))
+		case mdAlert:
+			result := ""
+			for _, text := range n.nodes {
+				result = result + render(text)
+			}
+			sb.WriteString("<div class=\"" + n.flavor + "\"><h3>" +
+			               strings.ToTitle(n.flavor) + "</h3><p>" + result + "</p></div>")
 		case mdParagraph:
 			result := ""
 			for _, text := range n.nodes {
@@ -230,18 +237,18 @@ const (
 )
 
 var defaultSettings = map[mdStyle]func(string) string{
-	stParagraph:  Paragraph,
-	stBold:       Bold,
-	stItalic:     Italic,
-	stInline:     InlineCode,
-	stRed:        Red,
-	stYellow:     Yellow,
-	stGreen:      Green,
-	stCyan:       Cyan,
-	stBlue:       Blue,
-	stPurple:     Purple,
-	stList:       List,
-	stListItem:   ListItem,
+	stParagraph: Paragraph,
+	stBold:      Bold,
+	stItalic:    Italic,
+	stInline:    InlineCode,
+	stRed:       Red,
+	stYellow:    Yellow,
+	stGreen:     Green,
+	stCyan:      Cyan,
+	stBlue:      Blue,
+	stPurple:    Purple,
+	stList:      List,
+	stListItem:  ListItem,
 }
 
 func merge(maps ...map[mdStyle]func(string) string) map[mdStyle]func(string) string {
