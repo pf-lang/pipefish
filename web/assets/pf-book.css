@@ -875,7 +875,7 @@ pf-page tbody tr:hover {
 }
 
 .note .alert-title::before {
-    mask-image: url("/assets/icons/info-16.svg");
+    mask-image: url("./icons/info-16.svg");
 }
 
 .tip {
@@ -886,7 +886,7 @@ pf-page tbody tr:hover {
 }
 
 .tip .alert-title::before {
-    mask-image: url("/assets/icons/light-bulb-16.svg");
+    mask-image: url("./icons/light-bulb-16.svg");
 }
 
 .important {
@@ -897,7 +897,7 @@ pf-page tbody tr:hover {
 }
 
 .important .alert-title::before {
-    mask-image: url("/assets/icons/report-16.svg");
+    mask-image: url("./icons/report-16.svg");
 }
 
 .warning {
@@ -908,7 +908,7 @@ pf-page tbody tr:hover {
 }
 
 .warning .alert-title::before {
-    mask-image: url("/assets/icons/alert-16.svg");
+    mask-image: url("./icons/alert-16.svg");
 }
 
 .caution {
@@ -919,7 +919,7 @@ pf-page tbody tr:hover {
 }
 
 .caution .alert-title::before {
-    mask-image: url("/assets/icons/stop-16.svg");
+    mask-image: url("./icons/stop-16.svg");
 }
 
 
