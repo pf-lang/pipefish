@@ -714,7 +714,7 @@ pf-writer hr {
    Blockquotes
    ------------------------------------------------------------ */
 
-pf-page blockquote {
+blockquote {
     margin:
         var(--space-l)
         0;
@@ -733,50 +733,16 @@ pf-page blockquote {
         );
 }
 
-pf-page blockquote p:last-child {
+blockquote p:last-child {
     margin-bottom: 0;
 }
 
-pf-page blockquote footer {
+blockquote footer {
     margin-top: var(--space-s);
 
     font-family: var(--font-ui);
     font-size: .8rem;
 }
-
-
-/* ------------------------------------------------------------
-   Figures
-   ------------------------------------------------------------ */
-
-pf-page figure {
-    margin:
-        var(--space-l)
-        0;
-}
-
-pf-page figure img {
-    margin:
-        0
-        auto;
-}
-
-pf-page figcaption {
-    margin-top: var(--space-s);
-
-    text-align: center;
-
-    font-family: var(--font-ui);
-    font-size: .8rem;
-
-    color:
-        color-mix(
-            in srgb,
-            var(--text) 70%,
-            var(--background)
-        );
-}
-
 
 /* ------------------------------------------------------------
    Tables
