@@ -759,6 +759,12 @@ table {
     border-spacing: 0;
 
     overflow: hidden;
+
+    --border-strong: color-mix(
+        in srgb,
+        var(--border) 65%,
+        var(--text)
+    );
 }
 
 th,
