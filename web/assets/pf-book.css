@@ -749,36 +749,27 @@ blockquote footer {
    ------------------------------------------------------------ */
 
 table {
-    width: 100%;
-    margin: var(--space-l) 0;
-
-    border: 1px solid var(--border-strong);
-    border-radius: 5px;
-
-    border-collapse: separate;
-    border-spacing: 0;
-
-    overflow: hidden;
-
-    --border-strong: color-mix(
-        in srgb,
-        var(--border) 65%,
-        var(--text)
+    --table-divider: light-dark(
+        color-mix(in srgb, var(--border) 75%, var(--text)),
+        var(--link)
     );
+
+    --table-border: light-dark(
+        color-mix(in srgb, var(--border) 55%, var(--text)),
+        var(--link)
+    );
+
+    border: 1px solid var(--table-border);
 }
 
 th,
 td {
-    padding: .55rem .7rem;
-    text-align: left;
-    font-weight: 400;
-
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--table-divider);
+    border-bottom: 1px solid var(--table-divider);
 }
 
 th {
-    border-bottom: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--table-border);
 }
 
 tr > :last-child {
