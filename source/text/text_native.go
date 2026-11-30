@@ -48,11 +48,6 @@ func InlineCode(s string) string {
 		RESET_BACKGROUND + RESET_FOREGROUND
 }
 
-// TODO --- something.
-func BlockQuote(s string) string {
-	return s
-}
-
 func List(s string) string {
 	return s
 }
