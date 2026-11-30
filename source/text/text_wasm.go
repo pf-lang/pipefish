@@ -47,6 +47,7 @@ func InlineCode(s string) string {
 }
 
 func BlockQuote(s string) string {
+	println("Rendering blockquote,")
 	return color(s, "blockquote")
 }
 
