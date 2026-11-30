@@ -1,5 +1,6 @@
 import "./pf-page.js";
 import { attachEdgeToggle } from "./assets/edge-toggle.js";
+import { renderMermaid } from "./assets/mermaid.js";
 
 const PfPage = customElements.get("pf-page");
 
@@ -111,12 +112,12 @@ class PfWriter extends PfPage {
         this.markdown = markdown;
         this.editing = false;
 
-        this.renderWriter();
+        await this.renderWriter();
         await this.buildEmbeddedElements(this.fileExtractor);
         this.dispatchEvent(new Event("page-loaded"));
     }
 
-    renderWriter() {
+    async renderWriter() {
         loadStylesheet();
 
         if (this.detachToggle) {
@@ -135,6 +136,7 @@ class PfWriter extends PfPage {
 
         rendered.innerHTML =
             window.pipefishRenderMdAsHtml(this.markdown);
+        await renderMermaid(rendered);
 
         const editor = document.createElement("textarea");
 
@@ -190,6 +192,7 @@ class PfWriter extends PfPage {
 
                 rendered.innerHTML =
                     window.pipefishRenderMdAsHtml(this.markdown);
+                await renderMermaid(rendered);
                 await this.buildEmbeddedElements(this.fileExtractor)
 
                 editor.hidden = true;
@@ -238,7 +241,7 @@ class PfWriter extends PfPage {
         this.saveFile = saveFile;
         this.editing = false;
 
-        this.renderWriter();
+        await this.renderWriter();
         await this.buildEmbeddedElements(this.fileExtractor);
     }
 
