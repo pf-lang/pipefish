@@ -191,8 +191,8 @@ class PfWriter extends PfPage {
 
                 rendered.innerHTML =
                     window.pipefishRenderMdAsHtml(this.markdown);
-                await renderMermaid(rendered);
                 await this.buildEmbeddedElements(this.fileExtractor)
+                await renderMermaid(rendered);
 
                 editor.hidden = true;
                 rendered.hidden = false;

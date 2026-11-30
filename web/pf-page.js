@@ -46,7 +46,6 @@ class PfPage extends HTMLElement {
 
         this.innerHTML = window.pipefishRenderMdAsHtml(markdown);
 
-        console.log("ABOUT TO RENDER MERMAID");
         await renderMermaid(this);
 
         await this.buildEmbeddedElements();
