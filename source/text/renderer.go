@@ -170,8 +170,13 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			for _, text := range n.nodes {
 				result = result + render(text)
 			}
-			sb.WriteString("<div class=\"" + n.flavor + "\"><h3>" +
-			               strings.ToTitle(n.flavor) + "</h3><p>" + result + "</p></div>")
+			sb.WriteString("<div class=\"")
+			sb.WriteString(n.flavor)
+			sb.WriteString("\"><h3>")
+			sb.WriteString(strings.ToTitle(n.flavor))
+			sb.WriteString("</h3><p>")
+			sb.WriteString(result)
+			sb.WriteString("</p></div>")
 		case mdParagraph:
 			result := ""
 			for _, text := range n.nodes {
