@@ -620,12 +620,26 @@ pf-writer hr {
 
 .code-block {
     position: relative;
+    box-sizing: border-box;
     margin: 1rem 0;
-    padding: 2.8rem 1rem 1rem;
+    padding: 2.5rem 1rem 1rem;
     overflow-x: auto;
-    background: var(--code-background);
+
+    background: var(--background);
     color: var(--code-text);
-    border-radius: var(--pf-border-radius);
+
+    border: 1px solid var(--code-border);
+    border-radius: 7px;
+
+    font-family: "Google Sans Code", monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    tab-size: 4;
+}
+
+.code-block code {
+    font: inherit;
+    color: inherit;
 }
 
 .code-block::before {
@@ -634,10 +648,18 @@ pf-writer hr {
     top: 0;
     left: 0;
     right: 0;
-    padding: 0.45rem 1rem;
-    background: var(--pf-background);
-    color: var(--pf-text);
-    font-size: 0.85rem;
+
+    box-sizing: border-box;
+    height: 2rem;
+    padding: 0.4rem 1rem;
+
+    background: var(--code-background);
+    color: var(--code-text);
+
+    border-bottom: 1px solid var(--border-color);
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+
+    font: inherit;
 }
 
 /* ------------------------------------------------------------
