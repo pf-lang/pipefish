@@ -79,27 +79,6 @@ func GetBookRenderer() Renderer {
 
 func getBookHtml() map[mdStyle]func(string) string {
 	bookSettings := map[mdStyle]func(string) string{
-		stIde: func(s string) string { return "<pf-ide>" + s + "</pf-ide>" },
-		stCodeBlock: func(s string) string {
-			return "" +
-				`<div class="code-block">
-	<div class="code-header">
-	<button class="code-copy" type="button">Copy</button>
-	</div>
-	<pre><code class="language-pipefish">` + s + `</code></pre>
-	</div>
-	`
-		},
-		stTuiBlock: func(s string) string {
-			return "" +
-				`<div class="code-block">
-	<div class="code-header">
-	<span class="code-language">TUI</span>
-	</div>
-	<pre><code class="language-pipefish">` + s + `</code></pre>
-	</div>
-	`
-		},
 		stH1:        H1,
 		stH2:        H2,
 		stH3:        H3,
@@ -111,9 +90,6 @@ func getBookHtml() map[mdStyle]func(string) string {
 
 func makeTuiHtml(width int) map[mdStyle]func(string) string {
 	tuiSettings := map[mdStyle]func(string) string{
-		stIde:       func(s string) string { return `</div><pre><code>` + s + `</code></pre></div>` },
-		stCodeBlock: func(s string) string { return `</div><pre><code>` + s + `</code></pre></div>` },
-		stTuiBlock:  func(s string) string { return `</div><pre><code>` + s + `</code></pre></div>` },
 		stH1:        H1WithWidth(width),
 		stH2:        H2WithWidth(width),
 		stH3:        H3WithWidth(width),
