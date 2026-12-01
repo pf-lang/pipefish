@@ -98,6 +98,15 @@ mainloop:
 			newMode = mode
 		}
 		switch {
+		case Head(line, "```"):
+			if mode == mdGettingCodeBlock {
+				newMode = mdUnassigned
+			} else {
+				metadata = line[3:]
+				newMode = mdGettingCodeBlock
+			}
+		case mode == mdGettingCodeBlock:
+			// Then we want to ignore the other cases.
 		case line == "" && !(mode == mdGettingCodeBlock):
 			newMode = mdUnassigned
 		case Head(line, "#"):
@@ -115,17 +124,13 @@ mainloop:
 			} else {
 				newMode = mdGettingBlockQuote
 			}
-		case Head(line, "```"):
-			if mode == mdGettingCodeBlock {
-				newMode = mdUnassigned
-			} else {
-				metadata = line[3:]
-				newMode = mdGettingCodeBlock
-			}
 		case Head(line, "| "):
 			newMode = mdGettingTable
 		}
 		if newMode == mode {
+			if mode == mdGettingCodeBlock && Head(line, "\\```") {
+				line = line[1:]
+			}
 			accumulator = append(accumulator, line)
 			continue mainloop
 		}

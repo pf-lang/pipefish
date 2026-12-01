@@ -1,6 +1,17 @@
 ## Initializing components from code
 
-You can simply put Pipefish code in backticks, with the opening backticks tagged with the name of the component you want to use (in this case `pf-ide`), and this creates the component.
+You can simply put Pipefish code in backticks, with the opening backticks tagged with the name of the component you want to use (in this case `pf-ide`), like this:
+
+```
+\```pf-ide
+def
+
+double(x) :
+   2 * x
+\```
+```
+
+And this creates the component.
 
 ```pf-ide
 def
@@ -15,7 +26,8 @@ Alternatively, we can initialize the component from files in the VFS. These file
 
 We specify which files we want to use in a **file manifest**, giving paths from the root folder of the book to files in a format like this:
 
-```
+```.md
+\```pf-ide
 ./rofl/
     README.md
     rofl.pf
@@ -26,6 +38,7 @@ We specify which files we want to use in a **file manifest**, giving paths from 
         variables
     examples/
         functions
+\```
 ```
 
 ... which renders as the following IDE:
