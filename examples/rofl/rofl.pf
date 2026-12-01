@@ -32,7 +32,6 @@ main :
 private
 
 do(input string) :
-    global rules, imports
     try e :
         strings.hasPrefix(input, "import ") :
             filename =  input[7::len input]

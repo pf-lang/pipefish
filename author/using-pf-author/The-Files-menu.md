@@ -4,9 +4,9 @@ This website has a virtual file system, stored in the cache of your browser, mea
 
 ## The Files menu
 
-The **Files** menu is accessible via the "Files" bar in the header.
+The `Files` menu is accessible via the "Files" bar in the header.
 
-The **Files** menu provides basic file-handling, allowing you to create files, rename them, delete them, etc. It doesn't distinguish between folders that are books and folders that aren't, or between `.md` files that are or aren't pages of books: treating folders as books is the job of the **Books** menu, which we will discuss on the next page.
+The `Files` menu provides basic file-handling, allowing you to create files, rename them, delete them, etc. It doesn't distinguish between folders that are books and folders that aren't, or between `.md` files that are or aren't pages of books: treating folders as books is the job of the `Books` menu, which we will discuss on the next page.
 
 The menu has the following options:
 
