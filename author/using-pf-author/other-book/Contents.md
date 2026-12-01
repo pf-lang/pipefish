@@ -1,5 +1,0 @@
-## Other book
-
-## Jabberwocky
-
-- Jabberwocky

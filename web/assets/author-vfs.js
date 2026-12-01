@@ -5,24 +5,14 @@ import {
 
 const SAMPLE_BOOK_FILES = [
     "Contents.md",
-    "Components-overview.md",
-    "Initializing-components-from-code.md",
-    "Initializing-components-from-files.md",
+    "Flags.md",
+    "Initializing-pf-components.md",
     "Introduction.md",
     "Markdown.md",
-    "Pipefish-components.md",
     "The-Books-menu.md",
     "The-Files-menu.md",
+    "The-pf-components.md",
     "The-structure-of-a-book.md",
-    "The-virtual-file-system.md",
-    "project/main.pf",
-    "project/other.pf",
-    "project/README.md",
-    "project/image.png",
-    "project/text.txt",
-    "project/text/text.txt",
-    "other-book/Contents.md",
-    "other-book/Jabberwocky.md",
 ];
 
 export class AuthorVFS {
