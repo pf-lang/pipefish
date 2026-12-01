@@ -15,8 +15,8 @@ We suppose that almost everyone reading this book already knows what markdown is
 
 The usual headings are `##` and `###`: `#` denotes the font automatically supplied for page titles and should usually not be used for anything else.
 
-We will look at code blocks and how they can be used to contain runnable code in a later page.
+We will look at code blocks and how they can be used to contain runnable code in [a later page](Initializing-pf-components.md).
 
 ## The markdown toggle.
 
-On the right-hand-side of the main page area, near the top, you will see a button with the standard symbol for markdown. If you click on it, this will switch from viewing rendered markdown to editing the raw markdown. Clicking it again will switch back.
+On the right-hand-side of the main page area, near the top, you will see a button with the standard symbol for markdown. If you click on it, this will switch from viewing rendered markdown to editing the raw markdown. Clicking it again will switch back. Try it out!
