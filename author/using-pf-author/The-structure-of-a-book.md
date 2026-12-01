@@ -10,7 +10,7 @@ One of the pages must be `Contents.md`. You may not be aware that every valid Pi
 
 The header of the `Contents.md` file looks schematically like this:
 
-```
+```Contents.md
 ## Title of the book.
 
 - [Icon](link to icon)
@@ -26,7 +26,7 @@ It is not of course necessary to have any top nav if you don't want it. The `Ico
 
 These are just chapter headings, with pages listed in them. So for example the `Contents.md` file of this book you're reading begins like this:
 
-```
+```Contents.md
 ## Using Pipefish Author
 
 ## Introduction
@@ -40,8 +40,6 @@ These are just chapter headings, with pages listed in them. So for example the `
 - The Files menu
 - The Books menu
 
-.
-.
 ... etc
 ```
 
@@ -58,4 +56,4 @@ A direct link to a Pipefish book without specifying the page will always take yo
 
 ## Unused pages
 
-The "Unused pages" chapter heading doesn't appear in the `Contents.md` file nor in the book as published: it's where Pipefish Author displays markdown files in a book which aren't listed in `Contents.md`, so that you can find and navigate to them.
+The "Unused pages" chapter heading doesn't appear in the `Contents.md` file nor in the book as published: it's where Pipefish Author displays the markdown files in the root folder of a book which aren't listed in `Contents.md`, so that you can find and navigate to them.

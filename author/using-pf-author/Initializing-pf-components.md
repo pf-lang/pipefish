@@ -1,6 +1,6 @@
-## Initializing components from code
+## Initializing pf-components from code
 
-You can simply put Pipefish code in backticks, with the opening backticks tagged with the name of the component you want to use (in this case `pf-ide`), like this:
+To initialize a pf-component from Pipefish code, you can simply put Pipefish code in backticks, with the opening backticks tagged with the name of the component you want to use (in this case `pf-ide`), like this:
 
 ```.md
 \```pf-ide
@@ -22,9 +22,9 @@ double(x) :
 
 ## Initializing components from files
 
-Alternatively, we can initialize the component from files in the VFS. These files must be inside the book's directory, or a subdirectory, because they need to be pushed to GitHub Pages along with the book.
+Alternatively, you can initialize the component from files in the VFS. These files must be inside the book's directory, or a subdirectory, because they need to be pushed to GitHub Pages along with the book.
 
-We specify which files we want to use in a **file manifest**, giving paths from the root folder of the book to files in a format like this:
+You specify which files you want the component to use in a **file manifest**, giving paths from the root folder of the book to the files you want in a format like this:
 
 ```.md
 \```pf-ide
@@ -55,6 +55,8 @@ We specify which files we want to use in a **file manifest**, giving paths from 
     examples/
         functions
 ```
+
+If you look in the file system of the IDE, you will see that all the files mentioned are there in a file-system with the same structure, i.e. it has  `lib` and `examples` subfolders.
 
 By default, the IDE opens with all the files in the root of the folder open, in the order they're mentioned in the manifest, and the service is built from the first `.pf` file mentioned. There is currently no way to modify this, but [flags](Flags.md) will be added in future versions.
 
