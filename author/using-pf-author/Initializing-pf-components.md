@@ -16,17 +16,37 @@ Alternatively, we can initialize the component from files in the VFS. These file
 We specify which files we want to use in a **file manifest**, giving paths from the root folder of the book to files in a format like this:
 
 ```
-./folder/
-    file.pf
-    otherFile.pf
-    textFile.txt
+./rofl/
     README.md
-    innerFolder/
-        moreText.txt
-./otherFolder/
-    image.bmp
+    rofl.pf
+    lib/
+        logic
+        math
+        sugar
+        variables
+    examples/
+        functions
 ```
 
-> [!NOTE]
-> At runtime, a pf-component only knows about the existence of files mentioned in its manifest or in the manifest of another pf-component on the same page. It *can't* see files just because they're in the book's folder. This is because of how JavaScript works and is not negotiable.
+... which renders as the following IDE:
 
+```pf-ide
+./rofl/
+    README.md
+    rofl.pf
+    lib/
+        logic
+        math
+        sugar
+        variables
+    examples/
+        functions
+```
+
+By default, the IDE opens with all the files in the root of the folder open, in the order they're mentioned in the manifest, and the service is built from the first `.pf` file mentioned. There is currently no way to modify this, but [flags](Flags.md) will be added in future versions.
+
+## Note about the file manifest
+
+At runtime, a pf-component only knows about the existence of files mentioned in its manifest or in the manifest of another pf-component on the same page. It *can't* see files just because they're in the book's folder. This is because of how JavaScript works and is not negotiable.
+
+To demonstrate this, there's a file `OTHER_README.md` in the `rofl` folder of the book, which you can see perfectly well if you use Pipefish Author's `Files` menu to look in `./using-pf-author/rofl/`, but which you will *not* see if you use the IDE's `Files` menu, because it wasn't mentioned in the manifest.

@@ -13,6 +13,14 @@ const SAMPLE_BOOK_FILES = [
     "The-Files-menu.md",
     "The-pf-components.md",
     "The-structure-of-a-book.md",
+    "rofl/examples/functions",
+    "rofl/lib/logic",
+    "rofl/lib/math",
+    "rofl/lib/sugar",
+    "rofl/lib/variables",
+    "rofl/OTHER_README.md",
+    "rofl/README.md",
+    "rofl/rofl.pf",
 ];
 
 export class AuthorVFS {
