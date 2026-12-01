@@ -13,8 +13,6 @@
 
 ## Components
 
-- Components overview
-- The virtual file system
-- Pipefish components
-- Initializing components from code
-- Initializing components from files
+- The pf-components
+- Initializing pf-components
+- Flags
