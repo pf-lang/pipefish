@@ -2,7 +2,7 @@
 
 You can simply put Pipefish code in backticks, with the opening backticks tagged with the name of the component you want to use (in this case `pf-ide`), like this:
 
-```
+```.md
 \```pf-ide
 def
 
