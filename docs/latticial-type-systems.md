@@ -1,8 +1,8 @@
 ## Introduction
 
-The type system that I invented for Pipefish turned out to be a re-invention of  [Julia's type system](https://docs.julialang.org/en/v1/manual/types/) down to some of the terminology. As "type-system-like-Julia-and-Pipefish" is awkward to say, and as there doesn't seem to be an existing term, I have coined "latticial type system" as a natural parallel to the term "algebraic type system". I know of no other examples besides Julia of such a system being used in production, but I have seen it re-invented for a number of languages in development, each otherwise with different orientations from Julia or Pipefish.
+The type system that I invented for Pipefish turned out to be a re-invention of  [Julia's type system](https://docs.julialang.org/en/v1/manual/types/) down to some of the terminology. As "type-system-like-Julia-and-Pipefish" is awkward to say, and as there doesn't seem to be an existing term, I have coined "latticial type system" as a natural parallel to the term "algebraic type system". I know of no other examples besides Julia of such a system being used in production, but I have seen it re-invented for a number of languages in development, each with otherwise different orientations from Julia or Pipefish.
 
-My reinvention of the Julia authors' idea is particularly interesting because Julia is in a different paradigm oriented to a different domain, being an imperative math-oriented language, and so this suggests that this system is a natural method, independent of the other aspects of the language, for squeezing as much juice as we can out of a dynamic type system.
+My reinvention of the Julia devs' idea is particularly interesting because Julia is in a different paradigm oriented to a different domain, being an imperative math-oriented language, and so this suggests that this system is a natural method, independent of the other aspects of the language, for squeezing as much juice as we can out of a dynamic type system.
 
 In this document I shall look at what a latticial type system is definitionally, and the other features that seem to naturally go with it. It will not be an overview of everything the Julia and/or Pipefish type systems can do: e.g. I don't mention enums, since there's no particularly latticial way to do enums.
 
@@ -29,7 +29,7 @@ enum Shape {
 }
 ```
 
-When we use either of the constructors, `Circle` or `Rectangle`, we get a value of type `Shape`, which contains a vanriant tag saying whether it's a `Circle` or a `Rectangle`. These are *not types*: they are variants of the `Shape` type. You can't construct something of type `Circle`, or of type `Rectangle`: rather, we have one type, `Shape`, with two constructors, `Circle` and `Rectangle`.
+When we use either of the constructors, `Circle` or `Rectangle`, we get a value of type `Shape`, which contains a variant tag saying whether it's a `Circle` or a `Rectangle`. These are *not types*: they are variants of the `Shape` type. You can't construct something of type `Circle`, or of type `Rectangle`: rather, we have one type, `Shape`, with two constructors, `Circle` and `Rectangle`.
 
 You might do something like this (again in Rust):
 

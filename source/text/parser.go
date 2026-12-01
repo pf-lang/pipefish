@@ -275,8 +275,9 @@ func parseColumns(line string) [][]mdNode {
 // *****************************************************
 
 type inlineParser struct {
-	line string
-	pos  int
+	line    string // The thing being parsed.
+	pos     int    // The position of the parser in the string being parsed.
+	escaped bool   // Whether the last character was a `\`.
 }
 
 type parserMode int
@@ -322,6 +323,13 @@ func (ip *inlineParser) parse(pM parserMode) []mdNode {
 		if ip.done() {
 			return []mdNode{mdText{string(txt)}}
 		}
+		r := ip.char()
+		if ip.escaped && !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')) {
+			txt = append(txt[:len(txt)-1], r)
+			ip.next()
+			ip.escaped = false
+		}
+
 		// Inline code is handled differently since it doesn't get bold or italics or colors
 		// in it.
 		if pM == pmNone && ip.char() == '`' {
@@ -440,6 +448,11 @@ func (ip *inlineParser) parseInlineCode() mdInlineCode {
 	ip.next()
 	for !ip.done() {
 		if ip.char() == '`' {
+			if ip.escaped {
+				code = append(code[:len(code)-1], '`')
+				ip.next()
+				continue
+			}
 			ip.next()
 			break
 		}
@@ -458,6 +471,7 @@ func (ip *inlineParser) char() byte {
 }
 
 func (ip *inlineParser) next() {
+	ip.escaped = ip.line[ip.pos] == 92 
 	ip.pos = ip.pos + 1
 }
 
@@ -471,5 +485,5 @@ func (ip *inlineParser) headIs(s string) bool {
 }
 
 func newInlineParser(raw string) inlineParser {
-	return inlineParser{raw, 0}
+	return inlineParser{raw, 0, false}
 }
