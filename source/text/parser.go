@@ -13,7 +13,6 @@ const (
 	mdUnassigned mdMode = iota
 	mdGettingParagraph
 	mdGettingCodeBlock
-	mdGettingCliBlock
 	mdGettingBlockQuote
 	mdGettingList
 	mdGettingHeading
@@ -95,11 +94,11 @@ mainloop:
 			line = lines[i]
 		}
 		newMode := mdGettingParagraph
-		if mode == mdGettingCodeBlock || mode == mdGettingCliBlock {
+		if mode == mdGettingCodeBlock {
 			newMode = mode
 		}
 		switch {
-		case line == "" && !(mode == mdGettingCodeBlock || mode == mdGettingCliBlock):
+		case line == "" && !(mode == mdGettingCodeBlock):
 			newMode = mdUnassigned
 		case Head(line, "#"):
 			newMode = mdGettingHeading
@@ -116,10 +115,8 @@ mainloop:
 			} else {
 				newMode = mdGettingBlockQuote
 			}
-		case Head(line, "```tui"):
-			newMode = mdGettingCliBlock
 		case Head(line, "```"):
-			if mode == mdGettingCodeBlock || mode == mdGettingCliBlock {
+			if mode == mdGettingCodeBlock {
 				newMode = mdUnassigned
 			} else {
 				metadata = line[3:]
@@ -150,8 +147,6 @@ mainloop:
 				}
 				docNodes = append(docNodes, makeCodeBlock(tag, flags, accumulator))
 				metadata = ""
-			case mdGettingCliBlock:
-				docNodes = append(docNodes, makeCliBlock(accumulator))
 			case mdGettingBlockQuote:
 				docNodes = append(docNodes, makeQuote(accumulator))
 			case mdGettingAlert:
@@ -198,10 +193,6 @@ func makeHeading(lines []string) mdHeading {
 
 func makeCodeBlock(codeTag string, flags string, lines []string) mdCodeBlock {
 	return mdCodeBlock{codeTag, flags, lines}
-}
-
-func makeCliBlock(lines []string) mdCliBlock {
-	return mdCliBlock{lines}
 }
 
 func makeQuote(lines []string) mdBlockQuote {

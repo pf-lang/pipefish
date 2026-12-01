@@ -619,96 +619,26 @@ pf-writer hr {
    ------------------------------------------------------------ */
 
 .code-block {
-    margin:
-        var(--space-l)
-        0;
-
-    background: var(--code-background);
-
-    border: 1px solid var(--code-border);
-    border-radius: var(--radius);
-
-    overflow: hidden;
-
-    box-shadow: var(--shadow-small);
-}
-
-.code-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    min-height: 2.2rem;
-
-    padding:
-        .4rem
-        .8rem;
-
-    background: var(--code-header);
-
-    border-bottom: 1px solid var(--code-border);
-
-    font-family: var(--font-ui);
-    font-size: .72rem;
-    letter-spacing: .04em;
-}
-
-.code-language {
-    text-transform: none;
-}
-
-.code-copy {
-    padding:
-        .15rem
-        .5rem;
-
-    border: 1px solid transparent;
-    border-radius: 4px;
-
-    background: transparent;
-    color: var(--text);
-
-    font-family: var(--font-ui);
-    font-size: .7rem;
-
-    cursor: pointer;
-
-    transition:
-        background-color var(--transition),
-        border-color var(--transition),
-        color var(--transition);
-}
-
-.code-copy:hover {
-    background: var(--paper);
-    border-color: var(--border);
-    color: var(--link);
-}
-
-.code-block pre {
-    margin: 0;
-
-    padding:
-        1.25rem
-        1.4rem;
-
+    position: relative;
+    margin: 1rem 0;
+    padding: 2.8rem 1rem 1rem;
     overflow-x: auto;
-
+    background: var(--code-background);
     color: var(--code-text);
-
-    font-family: var(--font-ui);
-    font-size: .86rem;
-    line-height: 1.6;
-
-    tab-size: 4;
+    border-radius: var(--pf-border-radius);
 }
 
-.code-block code {
-    font-family: inherit;
-    background: transparent;
-    padding: 0;
+.code-block::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 0.45rem 1rem;
+    background: var(--pf-background);
+    color: var(--pf-text);
+    font-size: 0.85rem;
 }
-
 
 /* ------------------------------------------------------------
    Blockquotes

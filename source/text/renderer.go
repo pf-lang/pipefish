@@ -89,22 +89,6 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				result = result + render(text)
 			}
 			sb.WriteString("<blockquote>" + result + "</blockquote>")
-		case mdCliBlock:
-			result := ""
-			for _, line := range n.lines {
-				lineOut := ""
-				if ix := strings.Index(line, "→"); ix != -1 {
-					if ix > 0 {
-						lineOut = "<span class=\"service\">" + (line[:ix-1]) + "</span> "
-					}
-					lineOut = lineOut + "→" + codeHighlighter(line[ix+3:]) // +3 because that's how many bytes there are in the rune.
-				} else {
-					lineOut = line
-				}
-				result = result + sep + lineOut
-				sep = "\n"
-			}
-			sb.WriteString(textWrapper[stTuiBlock](result))
 		case mdCodeBlock:
 			switch{
 			case dtypes.SetOf("pf-coder", "pf-editor", "pf-ide", "pf-reader", "pf-service", "pf-tui").Contains(n.tag) :
@@ -133,7 +117,11 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				sb.WriteString(strings.Join(n.lines, "\n"))
 				sb.WriteString("\n</pre>")	
 			default:
-				sb.WriteString(textWrapper[stCodeBlock](strings.Join(n.lines, "\n")))
+				sb.WriteString("<pre class=\"code-block\" data-label=\"")
+				sb.WriteString(n.tag)
+				sb.WriteString("\"><code>")
+				sb.WriteString(strings.Join(n.lines, "\n"))
+				sb.WriteString("</code></pre>")
 			}
 		case mdDocument:
 			for _, block := range n.nodes {
@@ -265,9 +253,6 @@ const (
 	stInline
 	stList
 	stListItem
-	stIde
-	stCodeBlock
-	stTuiBlock
 	stBlockQuote
 	stH1
 	stH2

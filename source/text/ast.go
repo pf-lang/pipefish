@@ -25,13 +25,6 @@ type mdBlockQuote struct {
 
 func (n mdBlockQuote) children() []mdNode { return n.nodes }
 
-// A CLI code block.
-type mdCliBlock struct {
-	lines []string
-}
-
-func (n mdCliBlock) children() []mdNode { return nil }
-
 // A code block.
 type mdCodeBlock struct {
 	tag   string
