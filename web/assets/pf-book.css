@@ -625,7 +625,7 @@ pf-writer hr {
     padding: 2.5rem 1rem 1rem;
     overflow-x: auto;
 
-    background: var(--background);
+    background: var(--paper);
     color: var(--code-text);
 
     border: 1px solid var(--code-border);
@@ -656,7 +656,7 @@ pf-writer hr {
     background: var(--code-background);
     color: var(--code-text);
 
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--code-border);
     border-radius: var(--border-radius) var(--border-radius) 0 0;
 
     font: inherit;
