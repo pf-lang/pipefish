@@ -1,6 +1,8 @@
 import "./pf-page.js";
+import "./pf-text.js";
 import { attachEdgeToggle } from "./assets/edge-toggle.js";
 import { renderMermaid } from "./assets/mermaid.js";
+import { highlightMarkdown } from "./assets/markdown-highlighter.js";
 
 const PfPage = customElements.get("pf-page");
 
@@ -42,7 +44,7 @@ const TOGGLE_SETTINGS = {
     viewportOffset: 12,
     editIcon: MARKDOWN_ICON,
     previewIcon: HTML_ICON
-}
+};
 
 function loadStylesheet() {
     if (
@@ -74,6 +76,7 @@ class PfWriter extends PfPage {
     async load() {
         const loadId = ++this.loadId;
         this.saveFile = null;
+
         await window.pipefishReady;
 
         const src = this.getAttribute("src");
@@ -114,6 +117,7 @@ class PfWriter extends PfPage {
 
         await this.renderWriter();
         await this.buildEmbeddedElements(this.fileExtractor);
+
         this.dispatchEvent(new Event("page-loaded"));
     }
 
@@ -137,12 +141,12 @@ class PfWriter extends PfPage {
         rendered.innerHTML =
             window.pipefishRenderMdAsHtml(this.markdown);
 
-        const editor = document.createElement("textarea");
+        const editor = document.createElement("pf-text");
 
         editor.className = "pf-writer-editor";
         editor.value = this.markdown;
-        editor.spellcheck = false;
-        editor.setAttribute(
+        editor.highlighter = highlightMarkdown;
+        editor.input.setAttribute(
             "aria-label",
             "Markdown source"
         );
@@ -150,6 +154,7 @@ class PfWriter extends PfPage {
         editor.hidden = true;
 
         const toggle = document.createElement("button");
+
         toggle.type = "button";
 
         const edgeToggle = attachEdgeToggle(
@@ -191,7 +196,8 @@ class PfWriter extends PfPage {
 
                 rendered.innerHTML =
                     window.pipefishRenderMdAsHtml(this.markdown);
-                await this.buildEmbeddedElements(this.fileExtractor)
+
+                await this.buildEmbeddedElements(this.fileExtractor);
 
                 editor.hidden = true;
                 rendered.hidden = false;
@@ -219,7 +225,7 @@ class PfWriter extends PfPage {
             edgeToggle.setMode(this.editing);
         });
 
-        this.rendered = rendered
+        this.rendered = rendered;
 
         this.replaceChildren();
 
@@ -228,6 +234,7 @@ class PfWriter extends PfPage {
         }
 
         this.append(rendered, editor, toggle);
+
         await renderMermaid(rendered);
 
         edgeToggle.setMode(false);
