@@ -17,7 +17,7 @@ The usual headings in a Pipefish book are `##` and `###`: `#` denotes the font a
 
 We will look at code blocks and how they can be used to contain runnable code in [a later page](Initializing-pf-components.md).
 
-## The markdown toggle.
+## The markdown toggle
 
 On the right-hand-side of the main page area, near the top, you will see a button with the standard symbol for markdown. If you click on it, this will switch from viewing rendered markdown to editing the raw markdown. Clicking it again will switch back. Try it out! You can view and edit the markdown.
 
