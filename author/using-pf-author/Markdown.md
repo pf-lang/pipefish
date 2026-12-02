@@ -22,4 +22,4 @@ We will look at code blocks and how they can be used to contain runnable code in
 On the right-hand-side of the main page area, near the top, you will see a button with the standard symbol for markdown. If you click on it, this will switch from viewing rendered markdown to editing the raw markdown. Clicking it again will switch back. Try it out! You can view and edit the markdown.
 
 > [!TIP]
-> If you regret your edits and want to know what the book originally said, there is an option `Revert sample book` in the dropdown `Books` menu.
+> If you regret your edits and want to know what this manual originally said, there is an option `Revert manual` in the dropdown `Books` menu at the top of this page.
