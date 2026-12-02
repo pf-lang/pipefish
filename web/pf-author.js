@@ -364,7 +364,7 @@ class PfAuthor extends PfBook {
                 "Open folder as book",
                 "Publish book",
                 "Download book",
-                "Revert sample book",
+                "Revert manual",
             ],
             size
         });
@@ -417,7 +417,7 @@ class PfAuthor extends PfBook {
                     case "Open folder as book":
                         this.fileManager.open("open-book");
                         break;
-                    case "Revert sample book": {
+                    case "Revert manual": {
                         const refresh =
                             this.bookRoot === "using-pf-author";
 
