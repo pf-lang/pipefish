@@ -50,7 +50,5 @@ jobs:
         git add badge.svg
         git diff --staged --quiet && exit 0
         git commit -m "Update coverage badge"
-        git fetch origin main
-        git rebase origin/main
         git push origin HEAD:main
 
