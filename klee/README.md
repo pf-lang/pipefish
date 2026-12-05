@@ -1,0 +1,1 @@
+This supplies the language server and other assets for Pipefish to interact with the Klee web framework.

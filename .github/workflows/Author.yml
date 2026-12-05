@@ -1,4 +1,4 @@
-name: Deploy Pipefish to GitHub Pages
+name: Deploy the Klee Author website
 
 on:
   push:
@@ -21,14 +21,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-
-      - name: Build Pipefish WASM
-        run: go run ./cmd/buildwebcomponent
 
       - name: Assemble website
         run: |
