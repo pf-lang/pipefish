@@ -23,7 +23,6 @@ class PfPage extends HTMLElement {
     }
 
     async load() {
-        console.log("PF-PAGE LOAD", Date.now());
         await window.pipefishReady;
 
         const src = this.getAttribute("src");
