@@ -1,0 +1,1 @@
+This folder contains the server and other assets necessary for Pipefish to interact with the Klee web framework.
