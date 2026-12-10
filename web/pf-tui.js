@@ -292,9 +292,9 @@ class PipefishTui extends HTMLElement {
         this._service = service;
     }
 
-    async build(fileExtractor) {
+    async build(fileExtractor, vfs) {
         await this.initialized;
-        await this.service.build(fileExtractor);
+        await this.service.build(fileExtractor, vfs);
         const fp = await this.service.getFilepath()
         this.promptLabel.textContent = getFilenameWithoutExtension(fp)
         this.arrow.textContent = this.promptLabel.textContent == "" ? "→ " : " → ";

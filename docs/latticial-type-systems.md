@@ -4,7 +4,11 @@ The type system that I invented for Pipefish turned out to be a re-invention of 
 
 My reinvention of the Julia devs' idea is particularly interesting because Julia is in a different paradigm oriented to a different domain, being an imperative math-oriented language, and so this suggests that this system is a natural method, independent of the other aspects of the language, for squeezing as much juice as we can out of a dynamic type system.
 
-In this document I shall look at what a latticial type system is definitionally, and the other features that seem to naturally go with it. It will not be an overview of everything the Julia and/or Pipefish type systems can do: e.g. I don't mention enums, since there's no particularly latticial way to do enums.
+I recommend their document above as a very lucid explanation of what the Julia people did, it's some fine technical writing.
+
+In this document I shall look at what a latticial type system is definitionally, and at the other features that seem to naturally go with it. It will not be an overview of everything the Julia and/or Pipefish type systems do, but rather at the things they do because they're latticial.
+
+But first, by way of prolog ...
 
 ## What is a dynamic type system?
 
@@ -12,9 +16,9 @@ The term "dynamic type system" makes people think of interpreted languages, or o
 
 None of these is necessarily true. Rather, a **dynamic type system** is one in which the values of the language are tagged at runtime with their types, so that the runtime behavior can depend either on explicit inspection of the type by the code (**reflection**) or on decisions made automatically by the runtime (**dispatch**).
 
-You will see from this description that many "static" languages are partly dynamic: for example all Java `Object`s are dynamic; so are all Go interfaces.
+(You will see from this description that many "static" languages are partly dynamic: for example all Java `Object`s are dynamic; so are all Go's interfaces.)
 
-As an important practical constraint, it is important that the tags should be simple integers, that they should have no *structure*: we can represent a type as `list{set{int/float}}` at compile time, but by runtime we want to have reduced it to `57`, so that the reflection/dispatch can work efficiently on the tag.
+As an important practical constraint, it is important that the tags should be integers, so that they have no *structure*: we can represent a type as `list{set{int/float}}` or more sensibly as a corresponding tree structure at compile time, but by runtime we want to have reduced it to a single integer like  `57`, so that the reflection/dispatch can work efficiently on the tag, as we will explain in the section on dispatch.
 
 ## Latticial types versus algebraic types
 
@@ -29,7 +33,7 @@ enum Shape {
 }
 ```
 
-When we use either of the constructors, `Circle` or `Rectangle`, we get a value of type `Shape`, which contains a variant tag saying whether it's a `Circle` or a `Rectangle`. These are *not types*: they are variants of the `Shape` type. You can't construct something of type `Circle`, or of type `Rectangle`: rather, we have one type, `Shape`, with two constructors, `Circle` and `Rectangle`.
+When we use either of the constructors, `Circle` or `Rectangle`, we get a value of type `Shape`, which contains a variant tag saying whether it's a `Circle` or a `Rectangle`. These are *not types*: they are **variants** of the `Shape` type. You can't construct something of type `Circle`, or of type `Rectangle`: rather, we have one type, `Shape`, with two constructors, `Circle` and `Rectangle`.
 
 You might do something like this (again in Rust):
 
@@ -57,11 +61,11 @@ Rectangle = struct(width, height float)
 Shape = abstract Circle/Square
 ```
 
-Now we have two constructors for two types, `Circle` and `Square`. `Shape` is also a type, but it is an **abstract type**: you can never have a value of type `Shape`. Rather, abstract types like `Shape` are used as filters on the parameters of a function, or the fields of a struct. So in a latticial type system, you definitely *can* pass things of type `Circle` and type `Rectangle` to functions expecting a `Shape`: that's just what `Shape` exists for.
+Now we have two constructors for two types, `Circle` and `Square`. `Shape` is also a type, but it is an **abstract type**: you can never have a value of type `Shape`, and so it has no constructor of its own. Rather, abstract types like `Shape` are used as filters on the parameters of a function, or the fields of a struct. So in a latticial type system, you definitely *can* pass things of type `Circle` and type `Rectangle` to functions expecting a `Shape`: that's just what `Shape` exists for.
 
 And so in a latticial type system, we have **concrete types** such as `Circle` and `Square`, which can be instantiated but not subtyped; and **abstract types**, which can be subtyped but not instantiated: plus a bottom `empty` type which can neither be instantiated nor subtyped.
 
-The resulting type system forms a lattice of sets of values of which the concrete types are the minimal non-empty elements.
+The resulting type system forms a lattice of sets of values of which the concrete types are the minimal non-empty elements, hence the name "latticial type system".
 
 Strictly speaking that should just be the definition of a latticial type system, but there are some features that go along with being latticial in the same way that for example pattern matching goes along with being algebraic.
 
@@ -80,7 +84,7 @@ Scalable = interface :
 def
 
 double(x Scalable) :
-    2 * x
+    2.0 * x
 
 double(L list) :
     L >> double
@@ -108,8 +112,8 @@ It follows from the rules of a latticial type system that while we can have for 
 
 ## Conseqences for interfaces
 
-In a latticial type system, an interface, as in our example above, is an abstract type which is defined according to some criterion rather than by explicitly listing its members. Julia doesn't have interfaces, for which it has been criticized; their extra semantic significance in Pipefish is discussed in the main documentation.
+In a latticial type system, an interface, as in our example above, is just an abstract type which is defined according to some criterion rather than by explicitly listing its members. Julia doesn't have interfaces, for which it has been criticized; Pipefish supplies them.
 
 ## Consequences for nullability
 
-In such a system, it is natural to make all the concrete types non-nullable, except for one null type containing a null element; the union of this null type with any other type gives a nullable type.
+In such a system, it is natural to make all the concrete types non-nullable, except for one null type containing a NULL element; the union of this null type with any other type gives a nullable type. 

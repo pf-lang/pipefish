@@ -33,7 +33,7 @@ func main() {
 		"go",
 		"build",
 		"-o",
-		filepath.Join("web", "assets", "pipefish.wasm"),
+		filepath.Join("klee", "pipefish.wasm"),
 		"./cmd/generatewebcomponent",
 	)
 

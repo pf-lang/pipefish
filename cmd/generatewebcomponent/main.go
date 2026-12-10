@@ -25,7 +25,8 @@ var (
     services      []*pf.Service
     mainFilepaths []string
     mainFilepath  string
-    fs            *filesystem.VFS
+    fs            filesystem.FileSystem
+    jsFS          js.Value
     authorFS      *filesystem.VFS
     bookFS        *filesystem.VFS
     bookRoot      string
@@ -34,65 +35,68 @@ var (
 )
 
 func compile(this js.Value, args []js.Value) any {
-    files := args[0]
+	if len(args) < 2 || !args[0].Truthy() || !args[1].Truthy() {
+		return errorResult("expected a VFS and a list of source paths")
+	}
 
-    if fs == nil {
-        fs = filesystem.NewVFS()
-        originalFiles = make(map[string][]byte)
-    }
+	if fs == nil {
+		jsFS = args[0]
+		fs = filesystem.NewJSFileSystem(jsFS)
+		originalFiles = make(map[string][]byte)
+	} else if !jsFS.Equal(args[0]) {
+		return errorResult("all services must use the same VFS")
+	}
 
-    mainFilepath := ""
+	paths := args[1]
+	mainFilepath := ""
 
-    for i := 0; i < files.Length(); i++ {
-        item := files.Index(i)
-        path := item.Get("path").String()
-        dataValue := item.Get("data")
-        data := make([]byte, dataValue.Get("byteLength").Int())
-        js.CopyBytesToGo(data, dataValue)
+	for i := 0; i < paths.Length(); i++ {
+		path := paths.Index(i).String()
 
-        if !fs.FileExists(path) {
-            if err := fs.WriteFile(path, data); err != nil {
-                return err.Error()
-            }
+		data, err := fs.ReadFile(path)
+		if err != nil {
+			return errorResult(err.Error())
+		}
 
-            originalFiles[path] = data
-        }
+		if _, exists := originalFiles[path]; !exists {
+			originalFiles[path] = data
+		}
 
-        if mainFilepath == "" && strings.HasSuffix(path, ".pf") {
-            mainFilepath = path
-        }
-    }
+		if mainFilepath == "" && strings.HasSuffix(path, ".pf") {
+			mainFilepath = path
+		}
+	}
 
-    var main []byte
-    var err error
+	var main []byte
+	var err error
 
-    if mainFilepath != "" {
-        main, err = fs.ReadFile(mainFilepath)
-        if err != nil {
-            return err.Error()
-        }
-    }
+	if mainFilepath != "" {
+		main, err = fs.ReadFile(mainFilepath)
+		if err != nil {
+			return errorResult(err.Error())
+		}
+	}
 
-    service := pf.NewService().Update(
-        pf.Dependencies{FileSystem: fs},
-    )
+	service := pf.NewService().Update(
+		pf.Dependencies{FileSystem: fs},
+	)
 
-    err = service.InitializeFromCode(mainFilepath, string(main));
+	err = service.InitializeFromCode(mainFilepath, string(main))
 
-    service.Update(
-        pf.Dependencies{
-            OutHandler: service.MakeCapturingOutHandler(),
-        },
-    )
+	service.Update(
+		pf.Dependencies{
+			OutHandler: service.MakeCapturingOutHandler(),
+		},
+	)
 
-    if service == nil {
-        return err
-    }
+	services = append(services, service)
+	mainFilepaths = append(mainFilepaths, mainFilepath)
 
-    services = append(services, service)
-    mainFilepaths = append(mainFilepaths, mainFilepath)
+	if err != nil {
+		return errorResult(err.Error())
+	}
 
-    return len(services) - 1
+	return len(services) - 1
 }
 
 func getService(index js.Value) (*pf.Service, error) {
@@ -215,10 +219,11 @@ func do(this js.Value, args []js.Value) any {
 }
 
 func getFileTree(this js.Value, args []js.Value) any {
-	if fs == nil {
-		return "filesystem has not been initialized"
-	}
-	return buildDirectoryTreeFor(fs, ".")
+    if jsFS.IsUndefined() || jsFS.IsNull() {
+        return errorResult("filesystem has not been initialized")
+    }
+
+    return jsFS.Call("getTree")
 }
 
 func buildDirectoryTreeFor(vfs *filesystem.VFS, directory string) js.Value {
