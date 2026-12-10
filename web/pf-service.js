@@ -42,12 +42,14 @@ class PipefishService extends HTMLElement {
         return this.initialization;
     }
 
-    async build(fileExtractor) {
+    async build(fileExtractor, vfs) {
         await this.initialization;
 
         if (fileExtractor) {
             this.fileExtractor = fileExtractor;
         }
+
+        this.vfs = vfs;
 
         return await this.compile(this.source);
     }
@@ -65,6 +67,10 @@ class PipefishService extends HTMLElement {
     async compile(source) {
         await this.ready;
 
+        if (!this.vfs) {
+            throw new Error("No VFS was supplied to the service");
+        }
+
         let files;
 
         const lines = source.replace(/\r\n/g, "\n").split("\n");
@@ -80,17 +86,34 @@ class PipefishService extends HTMLElement {
             ];
         }
 
-        const result = await window.pipefishCompile(files);
+        const paths = [];
+
+        for (const file of files) {
+            if (!this.vfs.fileExists(file.path)) {
+                const slash = file.path.lastIndexOf("/");
+
+                if (slash !== -1) {
+                    this.vfs.createDirectory(file.path.slice(0, slash));
+                }
+
+                this.vfs.writeFile(file.path, file.data);
+            }
+
+            paths.push(file.path);
+        }
+
+        const result = await window.pipefishCompile(this.vfs, paths);
 
         if (Number.isInteger(result)) {
             this.serviceIndex = result;
         } else {
-            return "failed to compile service"
+            return "failed to compile service";
         }
 
-        const errorReport = await window.pipefishGetErrorReport(result)
+        const errorReport = await window.pipefishGetErrorReport(result);
         if (errorReport) {
-            this.compileTimeErrors = await window.pipefishRenderMdAsHtml(errorReport);
+            this.compileTimeErrors =
+                await window.pipefishRenderMdAsHtml(errorReport);
         }
 
         this.source = source;

@@ -65,7 +65,7 @@ class PipefishCoder extends HTMLElement {
         }
 
         await this.editor.build(fileExtractor);
-        await this.service.build(fileExtractor);
+        await this.service.build(fileExtractor, vfs);
     }
 
     async compile() {

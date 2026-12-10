@@ -69,9 +69,9 @@ class PipefishIde extends HTMLElement {
         return this.initialization;
     }
 
-    async build(fileExtractor) {
+    async build(fileExtractor, vfs) {
         await this.initialization;
-        await this.tui.build(fileExtractor);
+        await this.tui.build(fileExtractor, vfs);
     }
 
     async do(line) {

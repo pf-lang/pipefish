@@ -1,9 +1,15 @@
 import "./pf-ide.js";
 import { renderMermaid } from "./assets/mermaid.js";
 
+
 class PfPage extends HTMLElement {
     static get observedAttributes() {
         return ["src", "title"];
+    }
+
+    constructor() {
+        super();
+        this.vfs = new VFS();
     }
 
     connectedCallback() {
@@ -60,7 +66,7 @@ class PfPage extends HTMLElement {
     async buildEmbeddedElements(fileExtractor) {
         for (const element of this.children) {
             if (element.localName.startsWith("pf-")) {
-                await element.build(fileExtractor);
+                await element.build(fileExtractor, this.vfs);
             }
         }
     }
