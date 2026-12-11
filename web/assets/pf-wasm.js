@@ -16,7 +16,7 @@ ready = new Promise(async (resolve, reject) => {
         const go = new window.Go();
 
         window.pipefishReady = WebAssembly.instantiateStreaming(
-            fetch(new URL("./pipefish.wasm", import.meta.url)),
+            fetch(new URL("../klee/pipefish.wasm", import.meta.url)),
             go.importObject
         ).then(result => {
             go.run(result.instance);
