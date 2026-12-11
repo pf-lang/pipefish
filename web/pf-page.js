@@ -1,6 +1,6 @@
 import "./pf-ide.js";
 import { renderMermaid } from "./assets/mermaid.js";
-
+import { VFS } from "./assets/vfs.js";
 
 class PfPage extends HTMLElement {
     static get observedAttributes() {
