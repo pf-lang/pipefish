@@ -243,7 +243,7 @@ class PfWriter extends PfPage {
     async buildEmbeddedElements(fileExtractor) {
         for (const element of this.rendered.children) {
             if (element.localName.startsWith("pf-")) {
-                await element.build(fileExtractor);
+                await element.build(fileExtractor, this.vfs);
             }
         }
     }
