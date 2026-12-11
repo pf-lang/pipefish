@@ -118,30 +118,18 @@ func (fs *JSFileSystem) DeleteDirectory(path string) error {
 }
 
 func (fs *JSFileSystem) ModTime(path string) time.Time {
-	result, err := fs.call("stat", path)
-	if err != nil {
-		return time.Time{}
-	}
+    result, err := fs.call("modTime", path)
+    if err != nil {
+        return time.Time{}
+    }
 
-	timestamp := result.Get("mtime")
-	if timestamp.Type() != js.TypeBigInt {
-		return time.Time{}
-	}
+    nanoseconds, ok := new(big.Int).SetString(result.String(), 10)
+    if !ok {
+        return time.Time{}
+    }
 
-	nanoseconds, ok := new(big.Int).SetString(
-		timestamp.Call("toString").String(),
-		10,
-	)
-	if !ok {
-		return time.Time{}
-	}
+    seconds, remainder := new(big.Int), new(big.Int)
+    seconds.QuoRem(nanoseconds, big.NewInt(1_000_000_000), remainder)
 
-	seconds, remainder := new(big.Int), new(big.Int)
-	seconds.QuoRem(
-		nanoseconds,
-		big.NewInt(1_000_000_000),
-		remainder,
-	)
-
-	return time.Unix(seconds.Int64(), remainder.Int64())
+    return time.Unix(seconds.Int64(), remainder.Int64())
 }
