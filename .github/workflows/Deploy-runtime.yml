@@ -32,9 +32,10 @@ jobs:
 
       - name: Assemble website
         run: |
-          mkdir -p _site/author
+          mkdir -p _site/author _site/klee
           cp -R web/. _site/
           cp -R author/. _site/author/
+          cp -R klee/. _site/klee/
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
