@@ -54,7 +54,7 @@ class PipefishCoder extends HTMLElement {
         return this.initialization;
     }
 
-    async build(fileExtractor) {
+    async build(fileExtractor, vfs) {
         await this.ready;
 
         // A standalone pf-coder is initialized on its first build.
