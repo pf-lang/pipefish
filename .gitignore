@@ -11,3 +11,4 @@ temp.pf
 hub/test-files/default
 website-build/*
 web/assets/pipefish.wasm
+klee/pipefish.wasm
