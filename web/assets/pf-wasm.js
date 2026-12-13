@@ -54,31 +54,22 @@ const deadline = Date.now() + 10000;
             window.pipefishCompile &&
             window.pipefishGetErrorReport &&
             window.pipefishCompileMain &&
-            window.pipefishCreateAuthorDirectory &&
             window.pipefishCreateDirectory &&
-            window.pipefishDeleteAuthorDirectory &&
-            window.pipefishDeleteAuthorFile &&
             window.pipefishDeleteDirectory &&
             window.pipefishDeleteFile &&
             window.pipefishDo &&
-            window.pipefishGetAuthorFiles &&
-            window.pipefishGetAuthorFileTree &&
             window.pipefishGetBookFileTree &&
             window.pipefishGetFilepath &&
             window.pipefishGetFileTree &&
             window.pipefishHighlight &&
-            window.pipefishInitAuthorFiles &&
             window.pipefishOpenBook &&
-            window.pipefishReadAuthorFile && 
-            window.pipefishReadBookFile &&   
-            window.pipefishReadFile &&    
-            window.pipefishRenameAuthorPath &&   
+            window.pipefishReadBookFile &&
+            window.pipefishReadFile &&
             window.pipefishRenamePath &&
             window.pipefishRenderMdAsHtml &&
             window.pipefishRevertFile &&
             window.pipefishUpdateFile &&
             window.pipefishWasmReady &&
-            window.pipefishWriteAuthorFile &&
             window.pipefishWriteBookFile &&
             window.pipefishZipDirectory
         ) {

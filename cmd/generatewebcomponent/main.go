@@ -27,9 +27,7 @@ var (
     mainFilepath  string
     fs            filesystem.FileSystem
     jsFS          js.Value
-    authorFS      *filesystem.VFS
     bookFS        *filesystem.VFS
-    bookRoot      string
     oH            *vm.CapturingOutHandler
     originalFiles map[string][]byte
 )
@@ -271,86 +269,7 @@ func buildDirectoryTreeFor(vfs *filesystem.VFS, directory string) js.Value {
     return result
 }
 
-// Author.
-
-func initAuthorFiles(this js.Value, args []js.Value) any {
-    if len(args) < 1 || !args[0].Truthy() {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": "missing files array",
-        })
-    }
-
-    authorFS = filesystem.NewVFS()
-	bookFS = nil
-	bookRoot = ""
-
-    files := args[0]
-
-    for i := 0; i < files.Length(); i++ {
-        item := files.Index(i)
-        path := item.Get("path").String()
-        dataValue := item.Get("data")
-
-        data := make([]byte, dataValue.Get("byteLength").Int())
-        js.CopyBytesToGo(data, dataValue)
-
-        if err := authorFS.WriteFile(path, data); err != nil {
-            authorFS = nil
-
-            return js.ValueOf(map[string]any{
-                "ok":    false,
-                "error": err.Error(),
-            })
-        }
-    }
-
-    return js.ValueOf(map[string]any{
-        "ok": true,
-    })
-}
-
-func getAuthorFileTree(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return js.Null()
-    }
-
-    return buildDirectoryTreeFor(authorFS, ".")
-}
-
-func openBook(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": "author filesystem is not initialized",
-        })
-    }
-
-    if len(args) < 1 {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": "missing directory path",
-        })
-    }
-
-    directory := args[0].String()
-
-    copied, err := authorFS.CopySubtree(directory)
-    if err != nil {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": err.Error(),
-        })
-    }
-
-    bookFS = copied
-	bookRoot = pathpkg.Clean(directory)
-	
-    return js.ValueOf(map[string]any{
-        "ok":   true,
-        "tree": buildDirectoryTreeFor(bookFS, "."),
-    })
-}
+// Book.
 
 func getBookFileTree(this js.Value, args []js.Value) any {
     if bookFS == nil {
@@ -359,176 +278,6 @@ func getBookFileTree(this js.Value, args []js.Value) any {
 
     return buildDirectoryTreeFor(bookFS, ".")
 }
-
-
-func readAuthorFile(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": "author filesystem has not been initialized",
-        })
-    }
-
-    if len(args) == 0 {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": "expected a file path",
-        })
-    }
-
-    data, err := authorFS.ReadFile(args[0].String())
-    if err != nil {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": err.Error(),
-        })
-    }
-
-    result := js.Global().Get("Object").New()
-    result.Set("ok", true)
-
-    bytes := js.Global().Get("Uint8Array").New(len(data))
-    js.CopyBytesToJS(bytes, data)
-    result.Set("data", bytes)
-
-    return result
-}
-
-func getAuthorFiles(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": "author filesystem has not been initialized",
-        })
-    }
-
-    paths, err := authorFS.GetFilenames(".", true)
-    if err != nil {
-        return js.ValueOf(map[string]any{
-            "ok":    false,
-            "error": err.Error(),
-        })
-    }
-
-    sort.Strings(paths)
-
-    files := js.Global().Get("Array").New()
-
-    for _, path := range paths {
-        data, err := authorFS.ReadFile(path)
-        if err != nil {
-            return js.ValueOf(map[string]any{
-                "ok":    false,
-                "error": err.Error(),
-            })
-        }
-
-        bytes := js.Global().Get("Uint8Array").New(len(data))
-        js.CopyBytesToJS(bytes, data)
-
-        item := js.Global().Get("Object").New()
-        item.Set("path", path)
-        item.Set("data", bytes)
-
-        files.Call("push", item)
-    }
-
-    result := js.Global().Get("Object").New()
-    result.Set("ok", true)
-    result.Set("files", files)
-
-    return result
-}
-
-func writeAuthorFile(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return errorResult("author filesystem has not been initialized")
-    }
-    if len(args) < 2 {
-        return errorResult("expected a file path and contents")
-    }
-
-    var data []byte
-    value := args[1]
-
-    if value.Type() == js.TypeString {
-        data = []byte(value.String())
-    } else {
-        data = make([]byte, value.Get("byteLength").Int())
-        js.CopyBytesToGo(data, value)
-    }
-
-    if err := authorFS.WriteFile(args[0].String(), data); err != nil {
-        return errorResult(err.Error())
-    }
-
-    return successResult()
-}
-
-func createAuthorDirectory(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return errorResult("author filesystem has not been initialized")
-    }
-    if len(args) < 1 {
-        return errorResult("expected a directory path")
-    }
-
-    if err := authorFS.CreateDirectory(args[0].String()); err != nil {
-        return errorResult(err.Error())
-    }
-
-    return successResult()
-}
-
-func deleteAuthorFile(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return errorResult("author filesystem has not been initialized")
-    }
-    if len(args) < 1 {
-        return errorResult("expected a file path")
-    }
-
-    if err := authorFS.DeleteFile(args[0].String()); err != nil {
-        return errorResult(err.Error())
-    }
-
-    return successResult()
-}
-
-func deleteAuthorDirectory(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return errorResult("author filesystem has not been initialized")
-    }
-    if len(args) < 1 {
-        return errorResult("expected a directory path")
-    }
-
-    if err := authorFS.DeleteDirectory(args[0].String()); err != nil {
-        return errorResult(err.Error())
-    }
-
-    return successResult()
-}
-
-func renameAuthorPath(this js.Value, args []js.Value) any {
-    if authorFS == nil {
-        return errorResult("author filesystem has not been initialized")
-    }
-    if len(args) < 2 {
-        return errorResult("expected old and new paths")
-    }
-
-    if err := authorFS.Rename(
-        args[0].String(),
-        args[1].String(),
-    ); err != nil {
-        return errorResult(err.Error())
-    }
-
-    return successResult()
-}
-
-// Book.
 
 func readBookFile(this js.Value, args []js.Value) interface{} {
 	if bookFS == nil {
@@ -559,45 +308,79 @@ func readBookFile(this js.Value, args []js.Value) interface{} {
 	return result
 }
 
-func writeBookFile(this js.Value, args []js.Value) interface{} {
-    result := js.Global().Get("Object").New()
-
-    if bookFS == nil || authorFS == nil {
-        result.Set("ok", false)
-        result.Set("error", "no book is open")
-        return result
+func writeBookFile(this js.Value, args []js.Value) any {
+    if bookFS == nil {
+        return errorResult("no book is open")
     }
 
     if len(args) < 2 {
-        result.Set("ok", false)
-        result.Set("error", "expected a file path and contents")
-        return result
+        return errorResult("expected a file path and contents")
     }
 
     path := args[0].String()
     contents := args[1].String()
 
     if err := bookFS.WriteFile(path, []byte(contents)); err != nil {
-        result.Set("ok", false)
-        result.Set("error", err.Error())
-        return result
+        return errorResult(err.Error())
     }
 
-    authorPath := pathpkg.Join(bookRoot, path)
+    detail := js.Global().Get("Object").New()
+    detail.Set("path", path)
+    detail.Set("contents", contents)
 
-    if err := authorFS.WriteFile(authorPath, []byte(contents)); err != nil {
-        result.Set("ok", false)
-        result.Set("error", err.Error())
-        return result
+    options := js.Global().Get("Object").New()
+    options.Set("detail", detail)
+
+    event := js.Global().Get("CustomEvent").New(
+        "pipefish-book-file-written",
+        options,
+    )
+
+    js.Global().Call("dispatchEvent", event)
+
+    return successResult()
+}
+
+func openBook(this js.Value, args []js.Value) any {
+    if len(args) < 1 || !args[0].Truthy() {
+        return errorResult("missing book filesystem snapshot")
     }
 
+    snapshot := args[0]
+    copied := filesystem.NewVFS()
+
+    directories := snapshot.Get("directories")
+
+    for i := 0; i < directories.Length(); i++ {
+        path := directories.Index(i).String()
+
+        if err := copied.CreateDirectory(path); err != nil {
+            return errorResult(err.Error())
+        }
+    }
+
+    files := snapshot.Get("files")
+
+    for i := 0; i < files.Length(); i++ {
+        item := files.Index(i)
+        path := item.Get("path").String()
+        dataValue := item.Get("data")
+
+        data := make([]byte, dataValue.Get("byteLength").Int())
+        js.CopyBytesToGo(data, dataValue)
+
+        if err := copied.WriteFile(path, data); err != nil {
+            return errorResult(err.Error())
+        }
+    }
+
+    bookFS = copied
+
+    result := js.Global().Get("Object").New()
     result.Set("ok", true)
+    result.Set("tree", buildDirectoryTreeFor(bookFS, "."))
 
-	js.Global().Call(
-		"dispatchEvent",
-		js.Global().Get("CustomEvent").New("pipefish-book-file-written"),
-	)
-	return result
+    return result
 }
 
 // File-handling.
@@ -820,21 +603,6 @@ func main() {
 	)
 
 	js.Global().Set(
-		"pipefishCreateAuthorDirectory",
-		js.FuncOf(createAuthorDirectory),
-	)
-
-	js.Global().Set(
-		"pipefishDeleteAuthorDirectory",
-		js.FuncOf(deleteAuthorDirectory),
-	)
-
-	js.Global().Set(
-		"pipefishDeleteAuthorFile",
-		js.FuncOf(deleteAuthorFile),
-	)
-
-	js.Global().Set(
 		"pipefishDeleteDirectory",
 		js.FuncOf(deleteDirectory),
 	)
@@ -847,16 +615,6 @@ func main() {
 	js.Global().Set(
 		"pipefishDo",
 		js.FuncOf(do),
-	)
-
-	js.Global().Set(
-		"pipefishGetAuthorFiles",
-		js.FuncOf(getAuthorFiles),
-	)
-
-	js.Global().Set(
-		"pipefishGetAuthorFileTree",
-		js.FuncOf(getAuthorFileTree),
 	)
 
 	js.Global().Set(
@@ -887,21 +645,6 @@ func main() {
 	)
 
 	js.Global().Set(
-		"pipefishInitAuthorFiles",
-		js.FuncOf(initAuthorFiles),
-	)
-
-	js.Global().Set(
-		"pipefishOpenBook",
-		js.FuncOf(openBook),
-	)
-
-	js.Global().Set(
-		"pipefishReadAuthorFile",
-		js.FuncOf(readAuthorFile),
-	)
-
-	js.Global().Set(
 		"pipefishReadBookFile",
 		js.FuncOf(readBookFile),
 	)
@@ -909,11 +652,6 @@ func main() {
 	js.Global().Set(
 		"pipefishReadFile",
 		js.FuncOf(readFile),
-	)
-
-	js.Global().Set(
-		"pipefishRenameAuthorPath",
-		js.FuncOf(renameAuthorPath),
 	)
 
 	js.Global().Set(
@@ -946,11 +684,6 @@ func main() {
 	js.Global().Set(
 		"pipefishWasmReady",
 		true,
-	)
-
-	js.Global().Set(
-		"pipefishWriteAuthorFile",
-		js.FuncOf(writeAuthorFile),
 	)
 
 	js.Global().Set(

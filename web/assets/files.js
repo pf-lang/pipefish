@@ -347,7 +347,7 @@ class PFFiles extends HTMLElement {
 
 customElements.define("pf-files", PFFiles);
 
-export function makeAuthorFileExtractor(bookRoot) {
+export function makeAuthorFileExtractor(vfs, bookRoot) {
     return async function authorFileExtractor(path, filename) {
         const filepath = [bookRoot, path, filename]
             .filter(Boolean)
@@ -355,15 +355,13 @@ export function makeAuthorFileExtractor(bookRoot) {
             .filter(part => part && part !== ".")
             .join("/");
 
-        const result = window.pipefishReadAuthorFile(filepath);
-
-        if (!result.ok) {
+        try {
+            return vfs.readFile(filepath);
+        } catch (error) {
             throw new Error(
-                `Unable to load ${filepath}: ${result.error}`
+                `Unable to load ${filepath}: ${error.message}`
             );
         }
-
-        return result.data;
     };
 }
 

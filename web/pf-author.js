@@ -182,7 +182,7 @@ class PfAuthor extends PfBook {
         writer.hidden = false;
 
         writer.fileExtractor =
-            makeAuthorFileExtractor(this.bookRoot);
+            makeAuthorFileExtractor(this.vfs, this.bookRoot);
 
         await super.showPage(hash);
     }
@@ -226,7 +226,7 @@ class PfAuthor extends PfBook {
         navigation.hidden = true;
 
         writer.hidden = false;
-        writer.fileExtractor = makeAuthorFileExtractor(this.bookRoot);
+        writer.fileExtractor = makeAuthorFileExtractor(this.vfs, this.bookRoot);
         writer.classList.add("standalone-markdown");
         writer.removeAttribute("title");
         writer.setContent(
