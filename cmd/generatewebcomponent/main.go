@@ -588,6 +588,11 @@ func main() {
 	)
 
     js.Global().Set(
+		"pipefishOpenBook",
+		js.FuncOf(openBook),
+	)
+
+    js.Global().Set(
 		"pipefishGetErrorReport",
 		js.FuncOf(getErrorReport),
 	)
