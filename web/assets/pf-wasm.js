@@ -19,8 +19,13 @@ ready = new Promise(async (resolve, reject) => {
             fetch(new URL("../klee/pipefish.wasm", import.meta.url)),
             go.importObject
         ).then(result => {
-            go.run(result.instance);
+            return go.run(result.instance);
+        }).catch(error => {
+            console.error("Pipefish WASM startup failed:", error);
+            throw error;
         });
+
+        await waitForFunctions();
 
         await waitForFunctions();
 
