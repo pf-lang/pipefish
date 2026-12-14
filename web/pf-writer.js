@@ -3,6 +3,7 @@ import "./pf-text.js";
 import { attachEdgeToggle } from "./assets/edge-toggle.js";
 import { renderMermaid } from "./assets/mermaid.js";
 import { highlightMarkdown } from "./assets/markdown-highlighter.js";
+import { loadWasm } from "./assets/pf-wasm.js";
 
 const PfPage = customElements.get("pf-page");
 
@@ -77,7 +78,7 @@ class PfWriter extends PfPage {
         const loadId = ++this.loadId;
         this.saveFile = null;
 
-        await window.pipefishReady;
+        await loadWasm();
 
         const src = this.getAttribute("src");
 
