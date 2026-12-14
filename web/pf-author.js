@@ -45,12 +45,8 @@ class PfAuthor extends PfBook {
         this.bookRoot = await load("openBook") ?? "using-pf-author";
         this.vfs.openBook(this.bookRoot);
 
-        const result = window.pipefishReadBookFile("Contents.md");
-
-        if (!result.ok) {
-            throw new Error(result.error);
-        }
-        this.initializeBook(result.data);
+        this.initializeBook(this.vfs.readBookText("Contents.md"));
+        
         this.addUnusedPages();
         this.applyTheme();
         this.render();
@@ -68,7 +64,7 @@ class PfAuthor extends PfBook {
             )
         );
 
-        const tree = window.pipefishGetBookFileTree();
+        const tree = this.vfs.getBookFileTree();
 
         const unusedPages = tree.children
             .filter(file =>
@@ -95,13 +91,7 @@ class PfAuthor extends PfBook {
     }
 
     async loadText(src) {
-        const result = window.pipefishReadBookFile("Contents.md");
-
-        if (!result.ok) {
-            throw new Error(result.error);
-        }
-
-        return result.data;
+        return this.vfs.readBookText("Contents.md");
     }
 
     pageSrc(page) {
@@ -114,13 +104,9 @@ class PfAuthor extends PfBook {
         this.vfs.openBook(path);
         this.bookRoot = path;
 
-        const result = window.pipefishReadBookFile("Contents.md");
-
-        if (!result.ok) {
-            throw new Error(result.error);
-        }
-
-        const parsed = parseContents(result.data);
+        const parsed = parseContents(
+            this.vfs.readBookText("Contents.md")
+        );
 
         this.header = parsed.header;
         this.bookTitle = parsed.bookTitle;
@@ -132,7 +118,7 @@ class PfAuthor extends PfBook {
             )
         );
 
-        const tree = window.pipefishGetBookFileTree();
+        const tree = this.vfs.getBookFileTree();
 
         const unusedPages = tree.children
             .filter(file =>
@@ -184,7 +170,14 @@ class PfAuthor extends PfBook {
         writer.fileExtractor =
             makeAuthorFileExtractor(this.vfs, this.bookRoot);
 
+        writer.readBookFile = path =>
+            this.vfs.readBookText(path);
+
+        writer.writeBookFile = (path, contents) =>
+            this.vfs.writeBookFile(path, contents);
+
         await super.showPage(hash);
+
     }
 
     async openFile(path, data) {
@@ -453,7 +446,7 @@ class PfAuthor extends PfBook {
     }
     
     async publishBook({ destination, directory }) {
-        const files = await makeBookExport(this.bookTitle);
+        const files = await makeBookExport(this.bookTitle, this.vfs);
 
         return publishBookToGitHub({
             destination,

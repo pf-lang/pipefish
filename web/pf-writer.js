@@ -89,15 +89,13 @@ class PfWriter extends PfPage {
         let markdown;
 
         if (src.startsWith("bookfs:")) {
-            const result = window.pipefishReadBookFile(
-                src.slice("bookfs:".length)
-            );
-
-            if (!result.ok) {
-                throw new Error(result.error);
+            if (!this.readBookFile) {
+                throw new Error("No book filesystem reader is configured.");
             }
 
-            markdown = result.data;
+            markdown = await this.readBookFile(
+                src.slice("bookfs:".length)
+            );
         } else {
             const response = await fetch(src);
 
@@ -179,16 +177,18 @@ class PfWriter extends PfPage {
                         return;
                     }
                 } else if (src?.startsWith("bookfs:")) {
-                    const result = window.pipefishWriteBookFile(
-                        src.slice("bookfs:".length),
-                        markdown
-                    );
+                    if (!this.writeBookFile) {
+                        console.error("No book filesystem writer is configured.");
+                        return;
+                    }
 
-                    if (!result?.ok) {
-                        console.error(
-                            "Failed to save Markdown:",
-                            result?.error ?? "Unknown error"
+                    try {
+                        await this.writeBookFile(
+                            src.slice("bookfs:".length),
+                            markdown
                         );
+                    } catch (error) {
+                        console.error("Failed to save Markdown:", error);
                         return;
                     }
                 }

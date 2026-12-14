@@ -46,7 +46,6 @@ export class AuthorVFS {
     constructor() {
         this.fs = new VFS();
         this.bookRoot = ".";
-        this.persistenceInstalled = false;
     }
 
     async loadSampleFiles() {
@@ -85,49 +84,6 @@ export class AuthorVFS {
             addFiles(this.fs, sampleFiles);
             await this.save();
         }
-
-        this.installPersistence();
-    }
-
-    installPersistence() {
-        if (this.persistenceInstalled) {
-            return;
-        }
-
-        this.persistenceInstalled = true;
-
-        window.addEventListener("pipefish-book-file-written", event => {
-            try {
-                const { path, contents } = event.detail;
-
-                const authorPath = this.bookRoot === "."
-                    ? path
-                    : `${this.bookRoot}/${path}`;
-
-                const normalized = this.fs.normalize(authorPath);
-
-                this.fs.createDirectory(
-                    this.fs.parentPath(normalized)
-                );
-
-                this.fs.writeFile(
-                    normalized,
-                    new TextEncoder().encode(contents)
-                );
-
-                this.save().catch(error => {
-                    console.error(
-                        "Failed to persist author files:",
-                        error
-                    );
-                });
-            } catch (error) {
-                console.error(
-                    "Failed to update author files after book write:",
-                    error
-                );
-            }
-        });
     }
 
     async revertSampleBook() {
@@ -160,22 +116,67 @@ export class AuthorVFS {
         return this.fs.getTree();
     }
 
-    openBook(path) {
-        this.bookRoot = this.fs.normalize(path);
+    resolveBookPath(path) {
+        const resolved = this.fs.normalize(
+            this.bookRoot === "."
+                ? path
+                : `${this.bookRoot}/${path}`
+        );
 
-        const bookFS = this.fs.copySubtree(this.bookRoot);
-        const result = window.pipefishOpenBook({
-            directories: bookFS.getDirectoryNames(".", true),
-            files: filesFromVFS(bookFS)
-        });
-
-        if (!result?.ok) {
-            throw new Error(
-                result?.error ?? `Failed to open book: ${path}`
-            );
+        if (
+            this.bookRoot !== "." &&
+            resolved !== this.bookRoot &&
+            !resolved.startsWith(`${this.bookRoot}/`)
+        ) {
+            throw new Error(`Path is outside the open book: ${path}`);
         }
 
-        return result.tree;
+        return resolved;
+    }
+
+    openBook(path) {
+        this.bookRoot = this.fs.normalize(path);
+        this.fs.requireDirectory(this.bookRoot);
+
+        return this.getBookFileTree();
+    }
+
+    getBookFileTree() {
+        const tree = this.fs.getTree(this.bookRoot);
+
+        const makeRelative = node => {
+            if (this.bookRoot !== ".") {
+                node.path = node.path === this.bookRoot
+                    ? "."
+                    : node.path.slice(this.bookRoot.length + 1);
+            }
+
+            for (const child of node.children ?? []) {
+                makeRelative(child);
+            }
+        };
+
+        makeRelative(tree);
+        return tree;
+    }
+
+    readBookFile(path) {
+        return this.fs.readFile(this.resolveBookPath(path));
+    }
+
+    readBookText(path) {
+        return new TextDecoder().decode(
+            this.readBookFile(path)
+        );
+    }
+
+    async writeBookFile(path, contents) {
+        this.fs.writeFile(
+            this.resolveBookPath(path),
+            new TextEncoder().encode(contents)
+        );
+
+        await this.save();
     }
 
     getFiles() {

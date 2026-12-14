@@ -27,7 +27,6 @@ var (
     mainFilepath  string
     fs            filesystem.FileSystem
     jsFS          js.Value
-    bookFS        *filesystem.VFS
     oH            *vm.CapturingOutHandler
     originalFiles map[string][]byte
 )
@@ -269,120 +268,6 @@ func buildDirectoryTreeFor(vfs *filesystem.VFS, directory string) js.Value {
     return result
 }
 
-// Book.
-
-func getBookFileTree(this js.Value, args []js.Value) any {
-    if bookFS == nil {
-        return js.Null()
-    }
-
-    return buildDirectoryTreeFor(bookFS, ".")
-}
-
-func readBookFile(this js.Value, args []js.Value) interface{} {
-	if bookFS == nil {
-		result := js.Global().Get("Object").New()
-		result.Set("ok", false)
-		result.Set("error", "no book is open")
-		return result
-	}
-
-	if len(args) == 0 {
-		result := js.Global().Get("Object").New()
-		result.Set("ok", false)
-		result.Set("error", "expected a file path")
-		return result
-	}
-
-	data, err := bookFS.ReadFile(args[0].String())
-	if err != nil {
-		result := js.Global().Get("Object").New()
-		result.Set("ok", false)
-		result.Set("error", err.Error())
-		return result
-	}
-
-	result := js.Global().Get("Object").New()
-	result.Set("ok", true)
-	result.Set("data", string(data))
-	return result
-}
-
-func writeBookFile(this js.Value, args []js.Value) any {
-    if bookFS == nil {
-        return errorResult("no book is open")
-    }
-
-    if len(args) < 2 {
-        return errorResult("expected a file path and contents")
-    }
-
-    path := args[0].String()
-    contents := args[1].String()
-
-    if err := bookFS.WriteFile(path, []byte(contents)); err != nil {
-        return errorResult(err.Error())
-    }
-
-    detail := js.Global().Get("Object").New()
-    detail.Set("path", path)
-    detail.Set("contents", contents)
-
-    options := js.Global().Get("Object").New()
-    options.Set("detail", detail)
-
-    event := js.Global().Get("CustomEvent").New(
-        "pipefish-book-file-written",
-        options,
-    )
-
-    js.Global().Call("dispatchEvent", event)
-
-    return successResult()
-}
-
-func openBook(this js.Value, args []js.Value) any {
-    if len(args) < 1 || !args[0].Truthy() {
-        return errorResult("missing book filesystem snapshot")
-    }
-
-    snapshot := args[0]
-    copied := filesystem.NewVFS()
-
-    directories := snapshot.Get("directories")
-
-    for i := 0; i < directories.Length(); i++ {
-        path := directories.Index(i).String()
-
-        if err := copied.CreateDirectory(path); err != nil {
-            return errorResult(err.Error())
-        }
-    }
-
-    files := snapshot.Get("files")
-
-    for i := 0; i < files.Length(); i++ {
-        item := files.Index(i)
-        path := item.Get("path").String()
-        dataValue := item.Get("data")
-
-        data := make([]byte, dataValue.Get("byteLength").Int())
-        js.CopyBytesToGo(data, dataValue)
-
-        if err := copied.WriteFile(path, data); err != nil {
-            return errorResult(err.Error())
-        }
-    }
-
-    bookFS = copied
-
-    result := js.Global().Get("Object").New()
-    result.Set("ok", true)
-    result.Set("tree", buildDirectoryTreeFor(bookFS, "."))
-
-    return result
-}
-
 // File-handling.
 
 func readFile(this js.Value, args []js.Value) any {
@@ -588,11 +473,6 @@ func main() {
 	)
 
     js.Global().Set(
-		"pipefishOpenBook",
-		js.FuncOf(openBook),
-	)
-
-    js.Global().Set(
 		"pipefishGetErrorReport",
 		js.FuncOf(getErrorReport),
 	)
@@ -623,11 +503,6 @@ func main() {
 	)
 
 	js.Global().Set(
-		"pipefishGetBookFileTree",
-		js.FuncOf(getBookFileTree),
-	)
-
-	js.Global().Set(
 		"pipefishGetFilepath",
 		js.FuncOf(getFilepath),
 	)
@@ -647,11 +522,6 @@ func main() {
 				args[0].String(),
 			)
 		}),
-	)
-
-	js.Global().Set(
-		"pipefishReadBookFile",
-		js.FuncOf(readBookFile),
 	)
 
 	js.Global().Set(
@@ -689,11 +559,6 @@ func main() {
 	js.Global().Set(
 		"pipefishWasmReady",
 		true,
-	)
-
-	js.Global().Set(
-		"pipefishWriteBookFile",
-		js.FuncOf(writeBookFile),
 	)
 
 	js.Global().Set(

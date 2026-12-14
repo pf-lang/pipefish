@@ -61,19 +61,15 @@ const deadline = Date.now() + 10000;
             window.pipefishDeleteDirectory &&
             window.pipefishDeleteFile &&
             window.pipefishDo &&
-            window.pipefishGetBookFileTree &&
             window.pipefishGetFilepath &&
             window.pipefishGetFileTree &&
             window.pipefishHighlight &&
-            window.pipefishOpenBook &&
-            window.pipefishReadBookFile &&
             window.pipefishReadFile &&
             window.pipefishRenamePath &&
             window.pipefishRenderMdAsHtml &&
             window.pipefishRevertFile &&
             window.pipefishUpdateFile &&
             window.pipefishWasmReady &&
-            window.pipefishWriteBookFile &&
             window.pipefishZipDirectory
         ) {
             resolve();

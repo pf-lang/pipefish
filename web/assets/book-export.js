@@ -97,8 +97,8 @@ function collectFiles(directory, output) {
  *
  * All paths are relative to the exported book directory.
  */
-export async function makeBookExport(bookTitle) {
-    const tree = window.pipefishGetBookFileTree();
+export async function makeBookExport(bookTitle, authorVFS) {
+    const tree = authorVFS.getBookFileTree();
 
     if (!tree || tree.type !== "folder") {
         throw new Error("Could not read the current book's file tree.");
@@ -119,17 +119,9 @@ export async function makeBookExport(bookTitle) {
             continue;
         }
 
-        const result = window.pipefishReadBookFile(relativePath);
-
-        if (!result?.ok) {
-            throw new Error(
-                `Could not read ${relativePath}: ${result?.error ?? "Unknown error"}`
-            );
-        }
-
         files.push({
             path: `book/${relativePath}`,
-            data: asBytes(result.data)
+            data: authorVFS.readBookFile(relativePath)
         });
     }
 
