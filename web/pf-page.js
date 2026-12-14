@@ -1,6 +1,7 @@
 import "./pf-ide.js";
 import { renderMermaid } from "./assets/mermaid.js";
 import { VFS } from "./assets/vfs.js";
+import { loadWasm } from "./assets/pf-wasm.js";
 
 class PfPage extends HTMLElement {
     static get observedAttributes() {
@@ -29,6 +30,7 @@ class PfPage extends HTMLElement {
     }
 
     async load() {
+        await loadWasm();
         await window.pipefishReady;
 
         const src = this.getAttribute("src");
