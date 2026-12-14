@@ -27,8 +27,6 @@ ready = new Promise(async (resolve, reject) => {
 
         await waitForFunctions();
 
-        await waitForFunctions();
-
         resolve();
     } catch (error) {
         reject(error);

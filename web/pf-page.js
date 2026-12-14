@@ -31,7 +31,6 @@ class PfPage extends HTMLElement {
 
     async load() {
         await loadWasm();
-        await window.pipefishReady;
 
         const src = this.getAttribute("src");
         const title = this.getAttribute("title");
