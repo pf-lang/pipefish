@@ -443,6 +443,7 @@ func (ip *inlineParser) parseInlineCode() mdInlineCode {
 	code := []byte{}
 	ip.next()
 	for !ip.done() {
+		println("* ", ip.char())
 		if ip.char() == '`' {
 			if ip.escaped {
 				code = append(code[:len(code)-1], '`')
