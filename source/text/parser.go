@@ -452,6 +452,9 @@ func (ip *inlineParser) parseInlineCode() mdInlineCode {
 			ip.next()
 			break
 		}
+		if ip.char() == '\\' {
+			println("\\ escaped", ip.escaped)
+		}
 		code = append(code, ip.char())
 		ip.next()
 	}
