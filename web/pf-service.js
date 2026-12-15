@@ -92,6 +92,8 @@ class PipefishService extends HTMLElement {
         const paths = [];
 
         for (const file of files) {
+            this.rememberOriginalFile(file.path);
+
             if (!this.vfs.fileExists(file.path)) {
                 const slash = file.path.lastIndexOf("/");
 
@@ -101,7 +103,7 @@ class PipefishService extends HTMLElement {
 
                 this.vfs.writeFile(file.path, file.data);
             }
-            this.rememberOriginalFile(file.path);
+
             paths.push(file.path);
         }
 
@@ -214,7 +216,12 @@ class PipefishService extends HTMLElement {
         const normalized = this.vfs.normalize(path);
 
         if (!originals.has(normalized)) {
-            originals.set(normalized, this.vfs.readFile(normalized));
+            originals.set(
+                normalized,
+                this.vfs.fileExists(normalized)
+                    ? this.vfs.readFile(normalized)
+                    : null
+            );
         }
     }
 
@@ -229,17 +236,24 @@ class PipefishService extends HTMLElement {
         }
 
         // Revert an individual file.
-        if (this.vfs.fileExists(normalized)) {
+        if (originals.has(normalized)) {
             const original = originals.get(normalized);
 
-            if (!original) {
-                throw new Error(
-                    `no original version exists for ${normalized}`
-                );
+            if (original === null) {
+                if (this.vfs.fileExists(normalized)) {
+                    this.vfs.deleteFile(normalized);
+                }
+            } else {
+                this.vfs.writeFile(normalized, original);
             }
 
-            this.vfs.writeFile(normalized, original);
             return;
+        }
+
+        if (this.vfs.fileExists(normalized)) {
+            throw new Error(
+                `no original version exists for ${normalized}`
+            );
         }
 
         // Revert a folder: remove its current files first.

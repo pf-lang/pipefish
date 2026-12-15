@@ -24,6 +24,7 @@ class PipefishCoder extends HTMLElement {
 
         this.service = service;
         this.editor = editor;
+        editor.service = service;
         this.dirty = false;
         this.source = null;
 
