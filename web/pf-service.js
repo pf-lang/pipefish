@@ -1,6 +1,9 @@
 import { loadWasm } from "./assets/pf-wasm.js";
 import { setFlags } from "./assets/flags.js";
 
+// Original file contents, shared by all services using the same VFS.
+const originalFiles = new WeakMap();
+
 class PipefishService extends HTMLElement {
     constructor() {
         super();
@@ -98,7 +101,7 @@ class PipefishService extends HTMLElement {
 
                 this.vfs.writeFile(file.path, file.data);
             }
-
+            this.rememberOriginalFile(file.path);
             paths.push(file.path);
         }
 
@@ -198,6 +201,70 @@ class PipefishService extends HTMLElement {
         }
 
         return window.pipefishDo(this.serviceIndex, line);
+    }
+
+    rememberOriginalFile(path) {
+        let originals = originalFiles.get(this.vfs);
+
+        if (!originals) {
+            originals = new Map();
+            originalFiles.set(this.vfs, originals);
+        }
+
+        const normalized = this.vfs.normalize(path);
+
+        if (!originals.has(normalized)) {
+            originals.set(normalized, this.vfs.readFile(normalized));
+        }
+    }
+
+    revertFile(path) {
+        const normalized = this.vfs.normalize(path);
+        const originals = originalFiles.get(this.vfs);
+
+        if (!originals) {
+            throw new Error(
+                `no original version exists for ${normalized}`
+            );
+        }
+
+        // Revert an individual file.
+        if (this.vfs.fileExists(normalized)) {
+            const original = originals.get(normalized);
+
+            if (!original) {
+                throw new Error(
+                    `no original version exists for ${normalized}`
+                );
+            }
+
+            this.vfs.writeFile(normalized, original);
+            return;
+        }
+
+        // Revert a folder: remove its current files first.
+        let currentFiles = [];
+
+        try {
+            currentFiles = this.vfs.getFilenames(normalized, true);
+        } catch {
+            // Go's old implementation ignored GetFilenames errors here.
+        }
+
+        for (const file of currentFiles) {
+            this.vfs.deleteFile(file);
+        }
+
+        // Restore every original file belonging to this folder.
+        for (const [file, original] of originals) {
+            const belongs = normalized === "." ||
+                file === normalized ||
+                file.startsWith(`${normalized}/`);
+
+            if (belongs) {
+                this.vfs.writeFile(file, original);
+            }
+        }
     }
 
 }

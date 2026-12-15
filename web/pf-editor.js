@@ -58,7 +58,7 @@ class PipefishEditor extends HTMLElement {
                 window.pipefishRenamePath(oldPath, newPath),
             deleteFile: path => window.pipefishDeleteFile(path),
             deleteDirectory: path => window.pipefishDeleteDirectory(path),
-            revertFile: path => window.pipefishRevertFile(path),
+            revertFile: path => this.service.revertFile(path),
             zipDirectory: path => window.pipefishZipDirectory(path)
         }, {
             openPaths: paths => this.reader.openPaths(paths),

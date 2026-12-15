@@ -67,7 +67,6 @@ const deadline = Date.now() + 10000;
             window.pipefishReadFile &&
             window.pipefishRenamePath &&
             window.pipefishRenderMdAsHtml &&
-            window.pipefishRevertFile &&
             window.pipefishUpdateFile &&
             window.pipefishWasmReady &&
             window.pipefishZipDirectory
