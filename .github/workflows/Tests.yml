@@ -1,5 +1,5 @@
 # This workflow will build a golang project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-go
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-testing/building-and-testing-go
 
 name: Tests
 
@@ -13,8 +13,11 @@ on:
     paths-ignore:
       - 'badge.svg'
 
-jobs:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: false
 
+jobs:
   build:
     runs-on: ubuntu-latest
     env:
@@ -22,36 +25,32 @@ jobs:
     permissions:
       contents: write
     steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.26.1'
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.1'
 
-    - name: Build
-      run: go build -v ./...
+      - name: Build
+        run: go build -v ./...
 
-    - name: Run and generate coverage report
-      run: go test -p 1 -count=1 ./... -coverprofile=./coverage.out -covermode=atomic
+      - name: Run and generate coverage report
+        run: go test -p 1 -count=1 ./... -coverprofile=./coverage.out -covermode=atomic
 
-    - name: Generate coverage badge
-      run: |
-        COVERAGE=$(go tool cover -func=coverage.out | grep "^total" | awk '{print $3}' | tr -d '%')
-        curl -s "https://img.shields.io/badge/Coverage-${COVERAGE}%25-%2333cb56" > badge.svg
-        
-    - name: Commit badge
-      if: github.event_name == 'push'
-      run: |
-        git config --local user.email "action@github.com"
-        git config --local user.name "GitHub Action"
-        git add badge.svg
-        git diff --staged --quiet && exit 0
-        git commit -m "Update coverage badge"
-        git clean -f
-        git fetch origin main
-        git rebase origin/main
-        git push origin HEAD:main
+      - name: Generate coverage badge
+        run: |
+          COVERAGE=$(go tool cover -func=coverage.out | grep "^total" | awk '{print $3}' | tr -d '%')
+          curl -s "https://img.shields.io/badge/Coverage-${COVERAGE}%25-%2333cb56" > badge.svg
 
+      - name: Commit badge
+        if: github.event_name == 'push'
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add badge.svg
+          git diff --staged --quiet && exit 0
+          git commit -m "Update coverage badge"
+          git push origin HEAD:main
