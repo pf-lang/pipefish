@@ -3,7 +3,7 @@ import "./pf-text.js";
 import { attachEdgeToggle } from "./assets/edge-toggle.js";
 import { renderMermaid } from "./assets/mermaid.js";
 import { highlightMarkdown } from "./assets/markdown-highlighter.js";
-import { loadWasm } from "./assets/pf-wasm.js";
+import { loadRenderer } from "./assets/renderer-wasm.js";
 
 const PfPage = customElements.get("pf-page");
 
@@ -78,7 +78,7 @@ class PfWriter extends PfPage {
         const loadId = ++this.loadId;
         this.saveFile = null;
 
-        await loadWasm();
+        const renderer = await loadRenderer();
 
         const src = this.getAttribute("src");
 
@@ -106,7 +106,6 @@ class PfWriter extends PfPage {
             markdown = await response.text();
         }
 
-        // Ignore an older request if src changed while fetching.
         if (loadId !== this.loadId) {
             return;
         }
@@ -114,13 +113,13 @@ class PfWriter extends PfPage {
         this.markdown = markdown;
         this.editing = false;
 
-        await this.renderWriter();
+        await this.renderWriter(renderer);
         await this.buildEmbeddedElements(this.fileExtractor);
 
         this.dispatchEvent(new Event("page-loaded"));
     }
 
-    async renderWriter() {
+    async renderWriter(renderer) {
         loadStylesheet();
 
         if (this.detachToggle) {
@@ -138,7 +137,7 @@ class PfWriter extends PfPage {
         rendered.className = "pf-writer-rendered";
 
         rendered.innerHTML =
-            window.pipefishRenderMdAsHtml(this.markdown);
+            renderer.renderMarkdown(this.markdown);
 
         const editor = document.createElement("pf-text");
 
@@ -196,7 +195,7 @@ class PfWriter extends PfPage {
                 this.markdown = markdown;
 
                 rendered.innerHTML =
-                    window.pipefishRenderMdAsHtml(this.markdown);
+                    renderer.renderMarkdown(this.markdown);
 
                 await this.buildEmbeddedElements(this.fileExtractor);
 
@@ -230,11 +229,7 @@ class PfWriter extends PfPage {
 
         this.replaceChildren();
 
-        if (title) {
-            this.appendChild(title);
-        }
-
-        this.append(rendered, editor, toggle);
+        this.append(title, rendered, editor, toggle);
 
         await renderMermaid(rendered);
 
@@ -250,13 +245,15 @@ class PfWriter extends PfPage {
     }
 
     async setContent(markdown, saveFile) {
-        ++this.loadId; // Invalidate any pending load.
+        ++this.loadId;
 
         this.markdown = markdown;
         this.saveFile = saveFile;
         this.editing = false;
 
-        await this.renderWriter();
+        const renderer = await loadRenderer();
+
+        await this.renderWriter(renderer);
         await this.buildEmbeddedElements(this.fileExtractor);
     }
 

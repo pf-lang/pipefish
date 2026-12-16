@@ -1,7 +1,7 @@
 import "./pf-ide.js";
 import { renderMermaid } from "./assets/mermaid.js";
 import { VFS } from "./assets/vfs.js";
-import { loadWasm } from "./assets/pf-wasm.js";
+import { loadRenderer } from "./assets/renderer-wasm.js";
 
 class PfPage extends HTMLElement {
     static get observedAttributes() {
@@ -30,7 +30,7 @@ class PfPage extends HTMLElement {
     }
 
     async load() {
-        await loadWasm();
+        const renderer = await loadRenderer();
 
         const src = this.getAttribute("src");
         const title = this.getAttribute("title");
@@ -50,7 +50,7 @@ class PfPage extends HTMLElement {
 
         const markdown = await response.text();
 
-        this.innerHTML = window.pipefishRenderMdAsHtml(markdown);
+        this.innerHTML = renderer.renderMarkdown(markdown);
 
         await renderMermaid(this);
 
