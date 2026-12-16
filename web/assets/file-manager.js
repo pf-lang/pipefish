@@ -134,12 +134,10 @@ export class FileManager {
                         path.split("/").pop()
                     );
                 } else if (type === "folder") {
-                    const result = this.host.zipDirectory(path);
-
-                    this.check(result);
+                    const data = this.vfs.zipDirectory(path);
 
                     this.download(
-                        new Blob([result.data], {
+                        new Blob([data], {
                             type: "application/zip"
                         }),
                         `${path === "." ? "vfs" : selection.node.name}.zip`

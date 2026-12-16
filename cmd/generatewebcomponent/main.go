@@ -3,11 +3,7 @@
 package main
 
 import (
-	"archive/zip"
-	"bytes"
 	"fmt"
-	pathpkg "path"
-	"sort"
 	"strings"
 	"syscall/js"
 
@@ -189,68 +185,6 @@ func do(this js.Value, args []js.Value) any {
 	return dump + service.ToString(result)
 }
 
-func zipDirectory(this js.Value, args []js.Value) any {
-	if fs == nil {
-		return errorResult("filesystem has not been initialized")
-	}
-
-	directory := pathpkg.Clean(strings.TrimPrefix(args[0].String(), "./"))
-	if directory == "" {
-		directory = "."
-	}
-
-	filenames, err := fs.GetFilenames(directory, true)
-	if err != nil {
-		return errorResult(err.Error())
-	}
-
-	sort.Strings(filenames)
-
-	var buffer bytes.Buffer
-	archive := zip.NewWriter(&buffer)
-
-	for _, filename := range filenames {
-		name := filename
-
-		if directory != "." {
-			name = strings.TrimPrefix(
-				strings.TrimPrefix(filename, directory),
-				"/",
-			)
-		}
-
-		contents, err := fs.ReadFile(filename)
-		if err != nil {
-			archive.Close()
-			return errorResult(err.Error())
-		}
-
-		writer, err := archive.Create(name)
-		if err != nil {
-			archive.Close()
-			return errorResult(err.Error())
-		}
-
-		if _, err := writer.Write(contents); err != nil {
-			archive.Close()
-			return errorResult(err.Error())
-		}
-	}
-
-	if err := archive.Close(); err != nil {
-		return errorResult(err.Error())
-	}
-
-	result := js.Global().Get("Object").New()
-	result.Set("ok", true)
-
-	bytesJS := js.Global().Get("Uint8Array").New(buffer.Len())
-	js.CopyBytesToJS(bytesJS, buffer.Bytes())
-	result.Set("data", bytesJS)
-
-	return result
-}
-
 func errorResult(message string) js.Value {
 	result := js.Global().Get("Object").New()
 	result.Set("ok", false)
@@ -309,11 +243,6 @@ func main() {
 	js.Global().Set(
 		"pipefishWasmReady",
 		true,
-	)
-
-	js.Global().Set(
-		"pipefishZipDirectory",
-		js.FuncOf(zipDirectory),
 	)
 
 	select {}

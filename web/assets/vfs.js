@@ -3,6 +3,79 @@ const ROOT = ".";
 const FILE_MODE = 0o666;
 const DIRECTORY_MODE = 0o777;
 
+const ZIP_CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+
+    for (let i = 0; i < 256; i++) {
+        let value = i;
+
+        for (let bit = 0; bit < 8; bit++) {
+            value = value & 1
+                ? 0xedb88320 ^ (value >>> 1)
+                : value >>> 1;
+        }
+
+        table[i] = value >>> 0;
+    }
+
+    return table;
+})();
+
+function zipCRC32(data) {
+    let crc = 0xffffffff;
+
+    for (const byte of data) {
+        crc = ZIP_CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+    }
+
+    return (crc ^ 0xffffffff) >>> 0;
+}
+
+function zip16(value) {
+    const bytes = new Uint8Array(2);
+    new DataView(bytes.buffer).setUint16(0, value, true);
+    return bytes;
+}
+
+function zip32(value) {
+    const bytes = new Uint8Array(4);
+    new DataView(bytes.buffer).setUint32(0, value, true);
+    return bytes;
+}
+
+function zipJoin(parts) {
+    const length = parts.reduce(
+        (total, part) => total + part.length,
+        0
+    );
+
+    const result = new Uint8Array(length);
+    let offset = 0;
+
+    for (const part of parts) {
+        result.set(part, offset);
+        offset += part.length;
+    }
+
+    return result;
+}
+
+function zipTimestamp(timestamp = new Date()) {
+    const year = Math.max(1980, timestamp.getFullYear());
+
+    const time =
+        (timestamp.getHours() << 11) |
+        (timestamp.getMinutes() << 5) |
+        (timestamp.getSeconds() >> 1);
+
+    const date =
+        ((year - 1980) << 9) |
+        ((timestamp.getMonth() + 1) << 5) |
+        timestamp.getDate();
+
+    return { time, date };
+}
+
 function now() {
     return BigInt(Date.now()) * 1_000_000n;
 }
@@ -427,8 +500,118 @@ export class VFS {
         };
     }
 
-
     modTime(path) {
         return this.requireEntry(path).mtime.toString();
+    }
+
+    // Create a ZIP archive containing all files in a directory.
+    zipDirectory(directory) {
+        const normalized = this.normalize(directory);
+        this.requireDirectory(normalized);
+
+        const filenames = this.getFilenames(normalized, true);
+        filenames.sort();
+
+        if (filenames.length > 0xffff) {
+            throw new Error("Too many files for a ZIP32 archive.");
+        }
+
+        const encoder = new TextEncoder();
+        const localRecords = [];
+        const centralRecords = [];
+
+        let offset = 0;
+
+        for (const filepath of filenames) {
+            const name = normalized === ROOT
+                ? filepath
+                : filepath.slice(normalized.length + 1);
+
+            const nameBytes = encoder.encode(name);
+            const data = this.readFile(filepath);
+
+            if (
+                nameBytes.length > 0xffff ||
+                data.length > 0xffffffff
+            ) {
+                throw new Error(`File too large for ZIP32: ${filepath}`);
+            }
+
+            const crc = zipCRC32(data);
+            const { time, date } = zipTimestamp();
+
+            const localHeader = zipJoin([
+                zip32(0x04034b50),
+                zip16(20),
+                zip16(0x0800), // UTF-8 filenames
+                zip16(0),      // Stored, no compression
+                zip16(time),
+                zip16(date),
+                zip32(crc),
+                zip32(data.length),
+                zip32(data.length),
+                zip16(nameBytes.length),
+                zip16(0),
+                nameBytes
+            ]);
+
+            localRecords.push(localHeader, data);
+
+            const centralHeader = zipJoin([
+                zip32(0x02014b50),
+                zip16(20),
+                zip16(20),
+                zip16(0x0800),
+                zip16(0),
+                zip16(time),
+                zip16(date),
+                zip32(crc),
+                zip32(data.length),
+                zip32(data.length),
+                zip16(nameBytes.length),
+                zip16(0),
+                zip16(0),
+                zip16(0),
+                zip16(0),
+                zip32(0),
+                zip32(offset),
+                nameBytes
+            ]);
+
+            centralRecords.push(centralHeader);
+
+            offset += localHeader.length + data.length;
+
+            if (offset > 0xffffffff) {
+                throw new Error("ZIP archive exceeds the ZIP32 size limit.");
+            }
+        }
+
+        const centralDirectory = zipJoin(centralRecords);
+        const centralOffset = offset;
+
+        if (
+            centralDirectory.length > 0xffffffff ||
+            centralOffset + centralDirectory.length > 0xffffffff
+        ) {
+            throw new Error("ZIP archive exceeds the ZIP32 size limit.");
+        }
+
+        const endRecord = zipJoin([
+            zip32(0x06054b50),
+            zip16(0),
+            zip16(0),
+            zip16(filenames.length),
+            zip16(filenames.length),
+            zip32(centralDirectory.length),
+            zip32(centralOffset),
+            zip16(0)
+        ]);
+
+        return zipJoin([
+            ...localRecords,
+            centralDirectory,
+            endRecord
+        ]);
     }
 }
