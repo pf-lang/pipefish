@@ -125,17 +125,17 @@ export class FileManager {
 
             case "download": {
                 if (type === "file") {
-                    const result = this.vfs.readFile(path);
-                    this.check(result);
+                    const data = this.vfs.readFile(path);
 
                     this.download(
-                        new Blob([result.data], {
+                        new Blob([data], {
                             type: "application/octet-stream"
                         }),
                         path.split("/").pop()
                     );
                 } else if (type === "folder") {
-                    const result = this.vfs.zipDirectory(path);
+                    const result = this.host.zipDirectory(path);
+
                     this.check(result);
 
                     this.download(
@@ -160,9 +160,9 @@ export class FileManager {
                     : `${parent}/${name}`;
 
                 if (kind === "folder") {
-                    this.check(this.vfs.createDirectory(newPath));
+                    this.vfs.createDirectory(newPath);
                 } else {
-                    this.check(this.vfs.writeFile(newPath, ""));
+                    this.vfs.writeFile(newPath, "");
                     await this.host.openPaths?.([newPath]);
                 }
 
@@ -188,7 +188,7 @@ export class FileManager {
                     ? `${parent}/${name}`
                     : name;
 
-                this.check(this.vfs.renamePath(normalizedPath, newPath));
+                this.vfs.rename(normalizedPath, newPath);
 
                 await this.host.renamePaths?.(normalizedPath, newPath);
 
@@ -197,9 +197,9 @@ export class FileManager {
 
             case "delete": {
                 if (type === "folder") {
-                    this.check(this.vfs.deleteDirectory(path));
+                    this.vfs.deleteDirectory(path);
                 } else {
-                    this.check(this.vfs.deleteFile(path));
+                    this.vfs.deleteFile(path);
                 }
 
                 const removedPaths = [];
@@ -233,8 +233,8 @@ export class FileManager {
                 }
 
                 const target = path.replace(/^\.\//, "");
-                this.check(this.vfs.revertFile(target));
 
+                await this.host.revertFile?.(target, type);
                 await this.host.revertPaths?.(target, type);
 
                 break;

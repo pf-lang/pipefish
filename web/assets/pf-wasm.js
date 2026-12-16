@@ -57,17 +57,10 @@ const deadline = Date.now() + 10000;
             window.pipefishCompile &&
             window.pipefishGetErrorReport &&
             window.pipefishCompileMain &&
-            window.pipefishCreateDirectory &&
-            window.pipefishDeleteDirectory &&
-            window.pipefishDeleteFile &&
             window.pipefishDo &&
             window.pipefishGetFilepath &&
-            window.pipefishGetFileTree &&
             window.pipefishHighlight &&
-            window.pipefishReadFile &&
-            window.pipefishRenamePath &&
             window.pipefishRenderMdAsHtml &&
-            window.pipefishUpdateFile &&
             window.pipefishWasmReady &&
             window.pipefishZipDirectory
         ) {

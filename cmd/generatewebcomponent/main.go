@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"fmt"
 	pathpkg "path"
-	"path/filepath"
 	"sort"
 	"strings"
 	"syscall/js"
@@ -17,17 +16,14 @@ import (
 	"github.com/tim-hardcastle/pipefish/source/initializer"
 	"github.com/tim-hardcastle/pipefish/source/pf"
 	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/vm"
 	"github.com/tim-hardcastle/pipefish/web-component/generated-go/registry"
 )
 
 var (
-    services      []*pf.Service
-    mainFilepaths []string
-    mainFilepath  string
-    fs            filesystem.FileSystem
-    jsFS          js.Value
-    oH            *vm.CapturingOutHandler
+	services      []*pf.Service
+	mainFilepaths []string
+	fs            filesystem.FileSystem
+	jsFS          js.Value
 )
 
 func compile(this js.Value, args []js.Value) any {
@@ -47,6 +43,7 @@ func compile(this js.Value, args []js.Value) any {
 
 	for i := 0; i < paths.Length(); i++ {
 		path := paths.Index(i).String()
+
 		if mainFilepath == "" && strings.HasSuffix(path, ".pf") {
 			mainFilepath = path
 		}
@@ -85,324 +82,180 @@ func compile(this js.Value, args []js.Value) any {
 }
 
 func getService(index js.Value) (*pf.Service, error) {
+	i := index.Int()
 
-    i := index.Int()
+	if i < 0 || i >= len(services) {
+		return nil, fmt.Errorf("invalid service index: %d", i)
+	}
 
-    if i < 0 || i >= len(services) {
-        return nil, fmt.Errorf("invalid service index: %d", i)
-    }
-
-    return services[i], nil
+	return services[i], nil
 }
 
 func getErrorReport(this js.Value, args []js.Value) any {
+	i := args[0].Int()
 
-    i := args[0].Int()
+	if i < 0 || i >= len(services) {
+		return fmt.Sprintf("invalid service index: %d", i)
+	}
 
-    if i < 0 || i >= len(services) {
-        return fmt.Sprintf("invalid service index: %d", i)
-    }
-    if services[i].IsBroken() {
-        report, _ := services[i].GetErrorReport()
-        return report
-    }
-    return nil
+	if services[i].IsBroken() {
+		report, _ := services[i].GetErrorReport()
+		return report
+	}
+
+	return nil
 }
 
 func getFilepath(this js.Value, args []js.Value) any {
-    if len(args) == 0 {
-        return ""
-    }
+	if len(args) == 0 {
+		return ""
+	}
 
-    index := args[0].Int()
+	index := args[0].Int()
 
-    if index < 0 || index >= len(mainFilepaths) {
-        return ""
-    }
+	if index < 0 || index >= len(mainFilepaths) {
+		return ""
+	}
 
-    return mainFilepaths[index]
-}
-
-func updateFile(this js.Value, args []js.Value) any {
-    path := args[0].String()
-    jsData := args[1]
-
-    data := make([]byte, jsData.Get("length").Int())
-    js.CopyBytesToGo(data, jsData)
-
-    if err := fs.WriteFile(path, data); err != nil {
-        return err.Error()
-    }
-
-    return nil
+	return mainFilepaths[index]
 }
 
 func compileMain(this js.Value, args []js.Value) any {
-    service, err := getService(args[0])
-    if err != nil {
-        return err.Error()
-    }
+	service, err := getService(args[0])
+	if err != nil {
+		return err.Error()
+	}
 
-    mainFilepath := mainFilepaths[args[0].Int()]
+	mainFilepath := mainFilepaths[args[0].Int()]
 
-    main, err := fs.ReadFile(mainFilepath)
-    if err != nil {
-        return err.Error()
-    }
+	main, err := fs.ReadFile(mainFilepath)
+	if err != nil {
+		return err.Error()
+	}
 
-    if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
-        errorReport, _ := service.GetErrorReport()
-        return errorReport
-    }
+	if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
+		errorReport, _ := service.GetErrorReport()
+		return errorReport
+	}
 
-    service.Update(
-        pf.Dependencies{
-            OutHandler: service.MakeCapturingOutHandler(),
-        },
-    )
+	service.Update(
+		pf.Dependencies{
+			OutHandler: service.MakeCapturingOutHandler(),
+		},
+	)
 
-    return nil
+	return nil
 }
 
 func do(this js.Value, args []js.Value) any {
-    service, e := getService(args[0])
-    if e != nil {
-        return e.Error()
-    }
-
-    code := args[1].String()
-
-    if code == "" {
-        compileMain(this, []js.Value{args[0]})
-        return ""
-    }
-
-    result, _ := service.Do(code)
-
-    if errorsExist, _ := service.ErrorsExist(); errorsExist {
-        errors, _ := service.GetErrorReport()
-        return text.GetTuiRenderer(-1)(errors)
-    }
-
-        if result.T == pf.ERROR {
-            e := result.V.(*pf.Error)
-            if e.Message == "" {
-                e = err.CreateErr(e.ErrorId, e.Token, e.Args...)
-            }
-            return text.GetTuiRenderer(-1)(
-                "[0] " + text.ERROR + e.Message +
-                    err.DescribePos(e.Token) + ".",
-            )
-        }
-
-        dump, _ := service.Dump() // Which will either be what we posted, or empty, or will contain logging.
-        if service.PostHappened() {
-            return dump
-        }
-
-        return dump + service.ToString(result)    
-}
-
-func getFileTree(this js.Value, args []js.Value) any {
-    if jsFS.IsUndefined() || jsFS.IsNull() {
-        return errorResult("filesystem has not been initialized")
-    }
-
-    return jsFS.Call("getTree")
-}
-
-func buildDirectoryTreeFor(vfs *filesystem.VFS, directory string) js.Value {
-    result := js.Global().Get("Object").New()
-    result.Set("type", "folder")
-    result.Set("path", directory)
-
-    name := directory
-    if directory == "." {
-        name = ""
-    } else {
-        name = filepath.Base(directory)
-    }
-    result.Set("name", name)
-
-    children := js.Global().Get("Array").New()
-
-    directories, err := vfs.GetDirectoryNames(directory, false)
-    if err != nil {
-        result.Set("children", children)
-        return result
-    }
-    sort.Strings(directories)
-
-    for _, child := range directories {
-        children.Call("push", buildDirectoryTreeFor(vfs, child))
-    }
-
-    files, err := vfs.GetFilenames(directory, false)
-    if err != nil {
-        result.Set("children", children)
-        return result
-    }
-    sort.Strings(files)
-
-    for _, file := range files {
-        child := js.Global().Get("Object").New()
-        child.Set("type", "file")
-        child.Set("name", filepath.Base(file))
-        child.Set("path", file)
-        children.Call("push", child)
-    }
-
-    result.Set("children", children)
-    return result
-}
-
-// File-handling.
-
-func readFile(this js.Value, args []js.Value) any {
-	result := js.Global().Get("Object").New()
-
-	if fs == nil {
-		result.Set("ok", false)
-		return result
+	service, e := getService(args[0])
+	if e != nil {
+		return e.Error()
 	}
 
-	data, err := fs.ReadFile(args[0].String())
-	if err != nil {
-		result.Set("ok", false)
-		result.Set("error", err.Error())
-		return result
+	code := args[1].String()
+
+	if code == "" {
+		compileMain(this, []js.Value{args[0]})
+		return ""
 	}
 
-	result.Set("ok", true)
-	result.Set("data", bytesToJS(data))
-	return result
-}
+	result, _ := service.Do(code)
 
-func bytesToJS(data []byte) js.Value {
-    array := js.Global().Get("Uint8Array").New(len(data))
-    js.CopyBytesToJS(array, data)
-    return array
-}
-
-func createDirectory(this js.Value, args []js.Value) any {
-	if fs == nil {
-		return "filesystem has not been initialized"
-	}
-	if err := fs.CreateDirectory(args[0].String()); err != nil {
-		return err.Error()
-	}
-	return nil
-}
-
-func deleteFile(this js.Value, args []js.Value) any {
-	if fs == nil {
-		return "filesystem has not been initialized"
+	if errorsExist, _ := service.ErrorsExist(); errorsExist {
+		errors, _ := service.GetErrorReport()
+		return text.GetTuiRenderer(-1)(errors)
 	}
 
-	if err := fs.DeleteFile(args[0].String()); err != nil {
-		return err.Error()
-	}
-	return nil
-}
+	if result.T == pf.ERROR {
+		e := result.V.(*pf.Error)
 
-func deleteDirectory(this js.Value, args []js.Value) any {
-	if fs == nil {
-		return "filesystem has not been initialized"
-	}
+		if e.Message == "" {
+			e = err.CreateErr(e.ErrorId, e.Token, e.Args...)
+		}
 
-	if err := fs.DeleteDirectory(args[0].String()); err != nil {
-		return err.Error()
-	}
-	return nil
-}
-
-func renamePath(this js.Value, args []js.Value) any {
-	if fs == nil {
-		return "filesystem has not been initialized"
+		return text.GetTuiRenderer(-1)(
+			"[0] " + text.ERROR + e.Message +
+				err.DescribePos(e.Token) + ".",
+		)
 	}
 
-	oldPath := args[0].String()
-	newPath := args[1].String()
+	dump, _ := service.Dump()
 
-	if err := fs.Rename(oldPath, newPath); err != nil {
-		return err.Error()
+	if service.PostHappened() {
+		return dump
 	}
-	return nil
+
+	return dump + service.ToString(result)
 }
 
 func zipDirectory(this js.Value, args []js.Value) any {
-    if fs == nil {
-        return errorResult("filesystem has not been initialized")
-    }
+	if fs == nil {
+		return errorResult("filesystem has not been initialized")
+	}
 
-    directory := pathpkg.Clean(strings.TrimPrefix(args[0].String(), "./"))
-    if directory == "" {
-        directory = "."
-    }
+	directory := pathpkg.Clean(strings.TrimPrefix(args[0].String(), "./"))
+	if directory == "" {
+		directory = "."
+	}
 
-    filenames, err := fs.GetFilenames(directory, true)
-    if err != nil {
-        return errorResult(err.Error())
-    }
+	filenames, err := fs.GetFilenames(directory, true)
+	if err != nil {
+		return errorResult(err.Error())
+	}
 
-    sort.Strings(filenames)
+	sort.Strings(filenames)
 
-    var buffer bytes.Buffer
-    archive := zip.NewWriter(&buffer)
+	var buffer bytes.Buffer
+	archive := zip.NewWriter(&buffer)
 
-    for _, filename := range filenames {
-        name := filename
+	for _, filename := range filenames {
+		name := filename
 
-        if directory != "." {
-            name = strings.TrimPrefix(
-                strings.TrimPrefix(filename, directory),
-                "/",
-            )
-        }
+		if directory != "." {
+			name = strings.TrimPrefix(
+				strings.TrimPrefix(filename, directory),
+				"/",
+			)
+		}
 
-        contents, err := fs.ReadFile(filename)
-        if err != nil {
-            archive.Close()
-            return errorResult(err.Error())
-        }
+		contents, err := fs.ReadFile(filename)
+		if err != nil {
+			archive.Close()
+			return errorResult(err.Error())
+		}
 
-        writer, err := archive.Create(name)
-        if err != nil {
-            archive.Close()
-            return errorResult(err.Error())
-        }
+		writer, err := archive.Create(name)
+		if err != nil {
+			archive.Close()
+			return errorResult(err.Error())
+		}
 
-        if _, err := writer.Write(contents); err != nil {
-            archive.Close()
-            return errorResult(err.Error())
-        }
-    }
+		if _, err := writer.Write(contents); err != nil {
+			archive.Close()
+			return errorResult(err.Error())
+		}
+	}
 
-    if err := archive.Close(); err != nil {
-        return errorResult(err.Error())
-    }
+	if err := archive.Close(); err != nil {
+		return errorResult(err.Error())
+	}
 
-    result := js.Global().Get("Object").New()
-    result.Set("ok", true)
+	result := js.Global().Get("Object").New()
+	result.Set("ok", true)
 
-    bytesJS := js.Global().Get("Uint8Array").New(buffer.Len())
-    js.CopyBytesToJS(bytesJS, buffer.Bytes())
-    result.Set("data", bytesJS)
+	bytesJS := js.Global().Get("Uint8Array").New(buffer.Len())
+	js.CopyBytesToJS(bytesJS, buffer.Bytes())
+	result.Set("data", bytesJS)
 
-    return result
+	return result
 }
 
 func errorResult(message string) js.Value {
-    result := js.Global().Get("Object").New()
-    result.Set("ok", false)
-    result.Set("error", message)
-    return result
-}
-
-func successResult() js.Value {
-    result := js.Global().Get("Object").New()
-    result.Set("ok", true)
-    return result
+	result := js.Global().Get("Object").New()
+	result.Set("ok", false)
+	result.Set("error", message)
+	return result
 }
 
 func main() {
@@ -413,7 +266,7 @@ func main() {
 		js.FuncOf(compile),
 	)
 
-    js.Global().Set(
+	js.Global().Set(
 		"pipefishGetErrorReport",
 		js.FuncOf(getErrorReport),
 	)
@@ -421,21 +274,6 @@ func main() {
 	js.Global().Set(
 		"pipefishCompileMain",
 		js.FuncOf(compileMain),
-	)
-
-	js.Global().Set(
-		"pipefishCreateDirectory",
-		js.FuncOf(createDirectory),
-	)
-
-	js.Global().Set(
-		"pipefishDeleteDirectory",
-		js.FuncOf(deleteDirectory),
-	)
-
-	js.Global().Set(
-		"pipefishDeleteFile",
-		js.FuncOf(deleteFile),
 	)
 
 	js.Global().Set(
@@ -449,30 +287,13 @@ func main() {
 	)
 
 	js.Global().Set(
-		"pipefishGetFileTree",
-		js.FuncOf(getFileTree),
-	)
-
-	js.Global().Set(
 		"pipefishHighlight",
 		js.FuncOf(func(
 			this js.Value,
 			args []js.Value,
 		) interface{} {
-			return text.BlockHighlighter(
-				args[0].String(),
-			)
+			return text.BlockHighlighter(args[0].String())
 		}),
-	)
-
-	js.Global().Set(
-		"pipefishReadFile",
-		js.FuncOf(readFile),
-	)
-
-	js.Global().Set(
-		"pipefishRenamePath",
-		js.FuncOf(renamePath),
 	)
 
 	js.Global().Set(
@@ -481,15 +302,8 @@ func main() {
 			this js.Value,
 			args []js.Value,
 		) interface{} {
-			return text.RenderMdAsBookHtml(
-				args[0].String(),
-			)
+			return text.RenderMdAsBookHtml(args[0].String())
 		}),
-	)
-
-	js.Global().Set(
-		"pipefishUpdateFile",
-		js.FuncOf(updateFile),
 	)
 
 	js.Global().Set(

@@ -49,18 +49,7 @@ class PipefishEditor extends HTMLElement {
 
         const files = document.createElement("pf-files");
 
-        const manager = new FileManager(files, {
-            getTree: () => window.pipefishGetFileTree(),
-            readFile: path => window.pipefishReadFile(path),
-            writeFile: (path, data) => window.pipefishUpdateFile(path, data),
-            createDirectory: path => window.pipefishCreateDirectory(path),
-            renamePath: (oldPath, newPath) =>
-                window.pipefishRenamePath(oldPath, newPath),
-            deleteFile: path => window.pipefishDeleteFile(path),
-            deleteDirectory: path => window.pipefishDeleteDirectory(path),
-            revertFile: path => this.service.revertFile(path),
-            zipDirectory: path => window.pipefishZipDirectory(path)
-        }, {
+        const manager = new FileManager(files, null, {
             openPaths: paths => this.reader.openPaths(paths),
 
             renamePaths: async (oldPath, newPath) => {
@@ -89,6 +78,33 @@ class PipefishEditor extends HTMLElement {
 
             removePaths: paths => this.reader.removePaths(paths),
 
+            revertFile: async (target, type) => {
+                const revert = path => this.service.revertFile(path);
+
+                if (type === "file") {
+                    await revert(target);
+                    return;
+                }
+
+                const collect = (node, paths = []) => {
+                    if (node.type === "file") {
+                        paths.push(node.path);
+                    } else {
+                        for (const child of node.children || []) {
+                            collect(child, paths);
+                        }
+                    }
+
+                    return paths;
+                };
+
+                const tree = this.vfs.getTree(target);
+
+                for (const path of collect(tree)) {
+                    await revert(path);
+                }
+            },
+
             revertPaths: async (target, type) => {
                 const affectsPath = path => type === "file"
                     ? path === target
@@ -104,11 +120,9 @@ class PipefishEditor extends HTMLElement {
                         continue;
                     }
 
-                    const result = window.pipefishReadFile(file.path);
-
-                    if (result.ok) {
-                        file.data = result.data;
-                    } else {
+                    try {
+                        file.data = this.vfs.readFile(file.path);
+                    } catch {
                         removedPaths.push(file.path);
                     }
                 }
@@ -124,7 +138,9 @@ class PipefishEditor extends HTMLElement {
                 ) {
                     await this.reader.selectFile(currentPath);
                 }
-            }
+            },
+
+            zipDirectory: path => window.pipefishZipDirectory(path)
         });
 
         projectMenu.addEventListener("menu-select", event => {
@@ -134,6 +150,7 @@ class PipefishEditor extends HTMLElement {
         editor.append(reader);
         shadow.append(style, controls, editor, files);
 
+        this.vfs = null;
         this.reader = reader;
         this.ready = reader.ready;
         this.editor = editor;
@@ -167,7 +184,7 @@ class PipefishEditor extends HTMLElement {
                 file.data = bytes;
             }
 
-            await window.pipefishUpdateFile(path, bytes);
+            this.vfs.writeFile(path, bytes);
 
             this.dispatchEvent(new CustomEvent("change"));
         });
@@ -255,10 +272,14 @@ class PipefishEditor extends HTMLElement {
             await this.initialization;
         }
 
+        if (!this.vfs) {
+            throw new Error("The editor has not been given a VFS.");
+        }
+
+        this.fileManager.vfs = this.vfs;
+
         const bytes = await this.reader.build(fileExtractor);
 
-        // A standalone editor owns the initial VFS setup.
-        // A coder-managed editor leaves that to pf-service.
         if (!this.hasAttribute("managed")) {
             await window.pipefishCompile(this.reader.files);
         }
