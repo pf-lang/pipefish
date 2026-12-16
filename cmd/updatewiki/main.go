@@ -15,7 +15,7 @@ var (
 	stdlib   string
 )
 
-const wikiURL = "https://github.com/tim-hardcastle/pipefish.wiki.git"
+const wikiURL = "https://github.com/pf-lang/pipefish.wiki.git"
 
 const footer = `
 
@@ -100,7 +100,7 @@ func cloneWiki() (string, func()) {
 	url := wikiURL
 	if token := os.Getenv("WIKI_TOKEN"); token != "" {
 		url = fmt.Sprintf(
-			"https://x-access-token:%s@github.com/tim-hardcastle/pipefish.wiki.git",
+			"https://x-access-token:%s@github.com/pf-lang/pipefish.wiki.git",
 			token,
 		)
 	}

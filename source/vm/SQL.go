@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/values"
 
 	"src.elv.sh/pkg/persistent/vector"
 )

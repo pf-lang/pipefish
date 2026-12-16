@@ -3,7 +3,7 @@ package values_test
 import (
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 func TestAbstractType(t *testing.T) {

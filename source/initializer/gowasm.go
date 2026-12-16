@@ -8,15 +8,15 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/settings"
 )
 
 type wasmGoPackageInfo struct {
-	source         string
-	packageName    string
-	functions      []string
-	hasEquals      bool
-	hasLiteral     bool
+	source      string
+	packageName string
+	functions   []string
+	hasEquals   bool
+	hasLiteral  bool
 }
 
 func GenerateWasmGoFromSource(
@@ -244,7 +244,7 @@ func generateWasmGoRegistry(
 
 	fmt.Fprintln(
 		&sb,
-		"\t\"github.com/tim-hardcastle/pipefish/source/initializer\"",
+		"\t\"github.com/pf-lang/pipefish/source/initializer\"",
 	)
 
 	for _, packageInfo := range packages {
@@ -252,7 +252,7 @@ func generateWasmGoRegistry(
 			&sb,
 			"\t%s %q\n",
 			packageInfo.packageName,
-			"github.com/tim-hardcastle/pipefish/web-component/generated-go/"+packageInfo.packageName,
+			"github.com/pf-lang/pipefish/web-component/generated-go/"+packageInfo.packageName,
 		)
 	}
 

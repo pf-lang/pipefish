@@ -11,12 +11,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
-	"github.com/tim-hardcastle/pipefish/source/vm"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/vm"
 )
 
 // This allows the compiler to extract functions and converter data from the relevant `.so` files,

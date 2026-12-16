@@ -4,7 +4,7 @@ package initializer
 // which sorts overloaded functions in order of specificity as they're added to the table.
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/compiler"
+	"github.com/pf-lang/pipefish/source/compiler"
 )
 
 type functionTable map[string][]*parsedFunction

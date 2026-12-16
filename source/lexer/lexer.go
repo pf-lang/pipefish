@@ -8,10 +8,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/token"
 )
 
 type lexer struct {
@@ -24,9 +24,9 @@ type lexer struct {
 	source           string
 	currentNamespace string
 	// TODO -- there should be a cleaner way of doing this now I know what I'm doing.
-	continuation     bool
-	mayContinue      bool // Set to true when we encounter a comma or `..`, set to false if we encounter anything but a comment, when it stays the same.
-	wasContinue      bool // Keeps track of what `mayContinue` was last time round so as to implement this.
+	continuation bool
+	mayContinue  bool // Set to true when we encounter a comma or `..`, set to false if we encounter anything but a comment, when it stays the same.
+	wasContinue  bool // Keeps track of what `mayContinue` was last time round so as to implement this.
 }
 
 func NewLexer(source, input string) *lexer {

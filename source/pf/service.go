@@ -14,14 +14,14 @@ import (
 
 	"golang.org/x/crypto/pbkdf2"
 
-	"github.com/tim-hardcastle/pipefish/source/compiler"
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/filesystem"
-	"github.com/tim-hardcastle/pipefish/source/initializer"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/values"
-	"github.com/tim-hardcastle/pipefish/source/vm"
+	"github.com/pf-lang/pipefish/source/compiler"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/filesystem"
+	"github.com/pf-lang/pipefish/source/initializer"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/vm"
 
 	"src.elv.sh/pkg/persistent/vector"
 )
@@ -141,9 +141,9 @@ func (sv *Service) InitializeFromFilepath(scriptFilepath string) error {
 	return sv.InitializeFromCode(scriptFilepath, sourcecode)
 }
 
-// Initializes the service. As the compiler can't see the service class, the 
-// other services visible to a service have to be supplied as raw compilers. We 
-// pass them in, and then we yoink them out at the end because the service might 
+// Initializes the service. As the compiler can't see the service class, the
+// other services visible to a service have to be supplied as raw compilers. We
+// pass them in, and then we yoink them out at the end because the service might
 // have started up a new external service.
 func (sv *Service) InitializeFromCode(scriptFilepath, sourcecode string) error {
 	sv.cp = initializer.StartCompiler(scriptFilepath, sourcecode, convertDependencies(sv.dependencies))

@@ -3,9 +3,9 @@ package parser
 import (
 	"reflect"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 // Auxiliary functions that extract data from data.
@@ -165,10 +165,10 @@ func (p *Parser) isPositionallyFunctional() bool {
 	if p.PeekTokenIs(token.IDENT) && p.Common.BlingManager.canBling(p.PeekToken.Literal, ANY_BLING...) {
 		return false
 	}
-	if p.PeekTokenIs(token.RPAREN, token.PIPE, token.MAPPING, token.FILTER, token.COLON, 
-		token.MAGIC_COLON, token.COMMA, token.RBRACK, token.RBRACE, token.AND, token.OR, 
+	if p.PeekTokenIs(token.RPAREN, token.PIPE, token.MAPPING, token.FILTER, token.COLON,
+		token.MAGIC_COLON, token.COMMA, token.RBRACK, token.RBRACE, token.AND, token.OR,
 		token.SEMICOLON, token.NEWLINE) {
-			return false
+		return false
 	}
 	if p.CurToken.Literal == "type" && p.IsTypePrefix(p.PeekToken.Literal) {
 		return true
@@ -209,8 +209,8 @@ func (p *Parser) typeIsFunctional() bool {
 	if p.PeekTokenIs(token.IDENT) && p.Common.BlingManager.canBling(p.PeekToken.Literal, ANY_BLING...) {
 		return false
 	}
-	if p.PeekTokenIs(token.RPAREN, token.PIPE, token.MAPPING, token.FILTER, token.COLON, 
-		token.MAGIC_COLON, token.COMMA, token.RBRACK, token.RBRACE, token.AND, token.OR) || 
+	if p.PeekTokenIs(token.RPAREN, token.PIPE, token.MAPPING, token.FILTER, token.COLON,
+		token.MAGIC_COLON, token.COMMA, token.RBRACK, token.RBRACE, token.AND, token.OR) ||
 		p.PeekToken.Literal == "?" {
 		return false
 	}

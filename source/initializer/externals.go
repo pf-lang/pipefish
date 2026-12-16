@@ -1,11 +1,11 @@
 package initializer
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
-	"github.com/tim-hardcastle/pipefish/source/vm"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/vm"
 )
 
 // We have two types of external service, defined below: one for services on the same hub, one for services on

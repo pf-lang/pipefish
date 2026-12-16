@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/dtypes"
 )
 
 type mdMode int
@@ -476,7 +476,7 @@ func (ip *inlineParser) char() byte {
 }
 
 func (ip *inlineParser) next() {
-	ip.escaped = ip.line[ip.pos] == 92 
+	ip.escaped = ip.line[ip.pos] == 92
 	ip.pos = ip.pos + 1
 }
 

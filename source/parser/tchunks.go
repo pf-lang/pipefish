@@ -3,7 +3,7 @@ package parser
 import (
 	"fmt"
 
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/token"
 )
 
 // The lowest level of representation. We just store everything as tokens until

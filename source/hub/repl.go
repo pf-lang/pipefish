@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"github.com/lmorg/readline/v4"
-	"github.com/tim-hardcastle/pipefish/source/pf"
-	"github.com/tim-hardcastle/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/pf"
+	"github.com/pf-lang/pipefish/source/text"
 	"golang.org/x/term"
 )
 
@@ -87,7 +87,7 @@ func (h *Hub) Repl() {
 			} else {
 				rline.SyntaxHighlighter = func(code []rune) string {
 					return h.Services["hub"].Highlight(code, h.getFonts())
-				}	
+				}
 			}
 			line, err := rline.ReadlineWithDefault(ws)
 			if err == readline.ErrCtrlC {

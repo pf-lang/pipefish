@@ -1,8 +1,8 @@
 package compiler
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 func (cp *Compiler) Api(name string, path []string, fonts values.Map, width int) string {

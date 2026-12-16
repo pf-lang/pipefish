@@ -1,8 +1,8 @@
 package parser
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 // Sigs where the type is represented as a TypeNode.

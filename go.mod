@@ -1,4 +1,4 @@
-module github.com/tim-hardcastle/pipefish
+module github.com/pf-lang/pipefish
 
 go 1.25.0
 

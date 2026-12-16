@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/test_helper"
-	"github.com/tim-hardcastle/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/test_helper"
+	"github.com/pf-lang/pipefish/source/text"
 )
 
 func TestAssignment(t *testing.T) {

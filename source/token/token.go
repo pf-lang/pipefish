@@ -1,6 +1,6 @@
 package token
 
-import "github.com/tim-hardcastle/pipefish/source/dtypes"
+import "github.com/pf-lang/pipefish/source/dtypes"
 
 type TokenType string
 

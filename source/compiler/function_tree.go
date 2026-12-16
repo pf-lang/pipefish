@@ -3,8 +3,8 @@ package compiler
 import (
 	"strconv"
 
-	"github.com/tim-hardcastle/pipefish/source/parser"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/parser"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 type FunctionTree = struct { // Contains the start of a function tree plus the things all the functions with the same name have in common.

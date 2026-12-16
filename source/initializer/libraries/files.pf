@@ -3,7 +3,7 @@
 import
 
 golang "errors"
-golang "github.com/tim-hardcastle/pipefish/source/filesystem"
+golang "github.com/pf-lang/pipefish/source/filesystem"
 
 newtype
 

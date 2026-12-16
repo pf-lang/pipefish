@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/text"
 )
 
 type mdTest struct {

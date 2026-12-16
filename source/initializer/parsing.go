@@ -7,16 +7,16 @@ import (
 	"testing"
 
 	"github.com/lmorg/readline/v4"
-	"github.com/tim-hardcastle/pipefish/source/compiler"
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/lexer"
-	"github.com/tim-hardcastle/pipefish/source/parser"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
-	"github.com/tim-hardcastle/pipefish/source/vm"
+	"github.com/pf-lang/pipefish/source/compiler"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/lexer"
+	"github.com/pf-lang/pipefish/source/parser"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/vm"
 	"src.elv.sh/pkg/persistent/vector"
 )
 
@@ -229,7 +229,7 @@ func (iz *Initializer) addToNamespace(thingsToImport []tokenizedCode) {
 		path := pathTok.Literal
 		source := pathTok.Source
 		_, path = TweakNameAndPath("", path, source)
-		
+
 		if !settings.ThingsToIgnore.Contains(pathTok.Literal) && iz.cp.Vm.World.FileSystem != nil {
 			iz.cp.Sources[path] = iz.cp.Vm.World.FileSystem.ModTime(path).UnixMilli()
 		}

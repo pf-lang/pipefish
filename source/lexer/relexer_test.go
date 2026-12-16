@@ -5,8 +5,8 @@ package lexer_test
 import (
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/lexer"
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/lexer"
+	"github.com/pf-lang/pipefish/source/token"
 )
 
 func TestNextTokenForRelexer(t *testing.T) {

@@ -8,9 +8,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/pf"
-	"github.com/tim-hardcastle/pipefish/source/test_helper"
-	"github.com/tim-hardcastle/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/pf"
+	"github.com/pf-lang/pipefish/source/test_helper"
+	"github.com/pf-lang/pipefish/source/text"
 )
 
 func TestApi(t *testing.T) {

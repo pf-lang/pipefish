@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/dtypes"
 )
 
 // This can be changed during initialization.

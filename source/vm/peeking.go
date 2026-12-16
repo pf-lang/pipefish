@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/token"
 )
 
 // This contains temporary or permanent code for peeking at the operations of the VM.
@@ -118,7 +118,7 @@ func init() {
 			eatComments = true
 			continue
 		}
-		result = strings.Trim(result + line, "\n") + "\n" 
+		result = strings.Trim(result+line, "\n") + "\n"
 	}
 	os.WriteFile(vmFile, []byte(result), 0666)
 

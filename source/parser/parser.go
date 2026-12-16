@@ -6,13 +6,13 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/lexer"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/lexer"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 type Parser struct {
@@ -465,7 +465,7 @@ func (p *Parser) parseBooleanLiteral() Node {
 func (p *Parser) parseBreak() Node {
 	if p.isPositionallyFunctional() {
 		t := p.CurToken
-		p.NextToken()                  // Skips the 'break' token
+		p.NextToken()                   // Skips the 'break' token
 		exp := p.ParseExpression(COLON) // If this is a multiple return, we don't want its elements to be treated as parameters of a function. TODO --- gve 'break' its own node type?
 		return &PrefixExpression{t, "break", []Node{exp}}
 	}
@@ -539,7 +539,7 @@ func (p *Parser) parseForExpression() Node {
 	}
 	var header Node
 	switch expn := pieces.(type) {
-	case *LogExpression :
+	case *LogExpression:
 		header = expn.Left
 		expression.LogString = expn.Value
 		if expn.Value == "" {
@@ -548,14 +548,14 @@ func (p *Parser) parseForExpression() Node {
 			expression.Logging = CUSTOM
 		}
 		expression.Body = expn.Right
-	case *LazyInfixExpression : // This is the colon introducing the body, it has to be here.
+	case *LazyInfixExpression: // This is the colon introducing the body, it has to be here.
 		if expn.Token.Type != token.COLON {
 			p.Throw("parse/for/colon.a", pieces.GetToken())
 			return nil
 		}
 		header = expn.Left
 		expression.Body = expn.Right
-	default :
+	default:
 		p.Throw("parse/for/colon.b", pieces.GetToken())
 		return nil
 	}
@@ -623,9 +623,9 @@ func (p *Parser) parseIdentifier() Node {
 
 func (p *Parser) parseIfLogExpression(left Node) Node {
 	expression := &LogExpression{
-		Token: p.CurToken,
-		Left:  left,
-		Value: p.CurToken.Literal,
+		Token:    p.CurToken,
+		Left:     left,
+		Value:    p.CurToken.Literal,
 		LogNodes: p.extractNodesFromTextWithBars(p.CurToken),
 	}
 	precedence := p.curPrecedence()
@@ -773,9 +773,9 @@ func (p *Parser) parseListExpression() Node {
 
 func (p *Parser) parseLogExpression(left Node) Node {
 	expression := &LogExpression{
-		Token: p.CurToken,
-		Left:  left,
-		Value: p.CurToken.Literal,
+		Token:    p.CurToken,
+		Left:     left,
+		Value:    p.CurToken.Literal,
 		LogNodes: p.extractNodesFromTextWithBars(p.CurToken),
 	}
 	return expression
@@ -836,8 +836,8 @@ func (p *Parser) parsePeekExpression() Node {
 
 func (p *Parser) parsePrelogExpression() Node {
 	expression := &LogExpression{
-		Token: p.CurToken,
-		Value: p.CurToken.Literal,
+		Token:    p.CurToken,
+		Value:    p.CurToken.Literal,
 		LogNodes: p.extractNodesFromTextWithBars(p.CurToken),
 	}
 	precedence := p.curPrecedence()
@@ -966,15 +966,15 @@ func (p *Parser) parseTestExpression() Node {
 	if p.PeekToken.Type == token.COLON { // We're parsing a test block.
 		p.NextToken()
 		p.NextToken()
-		return &TestExpression{testToken, p.ParseExpression(COLON)}	
+		return &TestExpression{testToken, p.ParseExpression(COLON)}
 	}
 	testToken.Literal = "*test"
 	_, resolvingParser := p.CanParse(testToken, PREFIX)
 	if resolvingParser == nil {
 		return nil
 	}
-	if p.PeekToken.Type == token.EOF || p.PeekToken.Type == token.NEWLINE || 
-	   p.PeekToken.Type == token.SEMICOLON || p.PeekToken.Type == token.RPAREN {
+	if p.PeekToken.Type == token.EOF || p.PeekToken.Type == token.NEWLINE ||
+		p.PeekToken.Type == token.SEMICOLON || p.PeekToken.Type == token.RPAREN {
 		return &UnfixExpression{
 			Token:    testToken,
 			Operator: "*test",
@@ -1077,7 +1077,7 @@ func (p *Parser) CurTokenMatches(t token.TokenType, s string) bool {
 	return p.CurToken.Type == t && p.CurToken.Literal == s
 }
 
-func (p *Parser) PeekTokenIs(t ... token.TokenType) bool {
+func (p *Parser) PeekTokenIs(t ...token.TokenType) bool {
 	for _, el := range t {
 		if p.PeekToken.Type == el {
 			return true

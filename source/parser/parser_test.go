@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/test_helper"
+	"github.com/pf-lang/pipefish/source/test_helper"
 )
 
 func TestFoobar(t *testing.T) {

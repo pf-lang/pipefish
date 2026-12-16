@@ -1,8 +1,8 @@
 package vm
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 // Struct and functions for handling the concrete type information.

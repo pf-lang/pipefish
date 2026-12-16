@@ -3,9 +3,9 @@ package compiler
 import (
 	"reflect"
 
-	"github.com/tim-hardcastle/pipefish/source/parser"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/parser"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 var BASE_TYPES = map[string]values.ValueType{

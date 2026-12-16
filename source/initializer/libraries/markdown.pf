@@ -6,7 +6,7 @@
 
 import
 
-golang "github.com/tim-hardcastle/pipefish/source/text"
+golang "github.com/pf-lang/pipefish/source/text"
 
 newtype 
 

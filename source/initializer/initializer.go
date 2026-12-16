@@ -11,15 +11,15 @@ import (
 
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/compiler"
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/parser"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
-	"github.com/tim-hardcastle/pipefish/source/vm"
+	"github.com/pf-lang/pipefish/source/compiler"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/parser"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/vm"
 
 	"src.elv.sh/pkg/persistent/vector"
 )
@@ -84,8 +84,8 @@ type commonInitializerBindle struct {
 // Initializes the `CommonInitializerBindle`.
 func NewCommonInitializerBindle() *commonInitializerBindle {
 	b := commonInitializerBindle{
-		functions:        make(map[funcSource]*parsedFunction),
-		declarationMap:   make(map[decKey]any),
+		functions:      make(map[funcSource]*parsedFunction),
+		declarationMap: make(map[decKey]any),
 	}
 	return &b
 }
@@ -129,8 +129,6 @@ func newCompiler(Common *parser.CommonParserBindle, ccb *compiler.CommonCompiler
 	}
 	return cp
 }
-
-
 
 func (iz *Initializer) prepareForCompilation(
 	scriptFilepath string,

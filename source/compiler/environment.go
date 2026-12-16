@@ -3,8 +3,8 @@ package compiler
 // How the compiler keeps track of where in memory the variables are stored, and what the access to them is like.
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/token"
 )
 
 type VarAccess int

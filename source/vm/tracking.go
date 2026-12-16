@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 // This file supplies resources for generating tracking information at runtims.
@@ -46,7 +46,7 @@ type ForData struct {
 	Rhs []TrackingVar
 }
 
-func (vm *Vm) trackingIs(i int, tfs ... TrackingFlavor) bool {
+func (vm *Vm) trackingIs(i int, tfs ...TrackingFlavor) bool {
 	if i < 0 || i >= len(vm.LiveTracking) {
 		return false
 	}

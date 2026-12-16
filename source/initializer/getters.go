@@ -4,12 +4,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/parser"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/parser"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 // A miscellaneous collection of functions for extracting data from other data.
@@ -235,11 +235,11 @@ func AsBling(s string) parser.TypeNode {
 }
 
 var StandardLibraries = dtypes.SetOf("crypto/aes", "crypto/bcrypt", "crypto/rand",
-	"crypto/rsa", "crypto/sha_256", "crypto/sha_512", "database/prolog", "database/sql", 
-	"encoding/csv", "encoding/base_32", "encoding/base_64", "encoding/json", "files", 
-	"fmt", "html", "image", "image/bmp", "image/color", "image/jpeg", "image/png", 
+	"crypto/rsa", "crypto/sha_256", "crypto/sha_512", "database/prolog", "database/sql",
+	"encoding/csv", "encoding/base_32", "encoding/base_64", "encoding/json", "files",
+	"fmt", "html", "image", "image/bmp", "image/color", "image/jpeg", "image/png",
 	"lists", "markdown", "math", "math/big", "math/cmplx", "math/rand", "net/http", "net/js",
-	"net/mail", "net/smtp", "net/url", "os/exec", "path", "path/filepath", "reflect", 
+	"net/mail", "net/smtp", "net/url", "os/exec", "path", "path/filepath", "reflect",
 	"regexp", "strings", "strconv", "terminal", "time", "unicode")
 
 func MakeFilepath(scriptFilepath string) string {

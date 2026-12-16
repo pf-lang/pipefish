@@ -26,13 +26,13 @@ import (
 	"github.com/lmorg/readline/v4"
 	"golang.org/x/crypto/pbkdf2"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/initializer"
-	"github.com/tim-hardcastle/pipefish/source/pf"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/initializer"
+	"github.com/pf-lang/pipefish/source/pf"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 type Hub struct {

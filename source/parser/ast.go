@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"strconv"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/token"
 )
 
 // The base Node interface
@@ -311,10 +311,10 @@ func (le *ListExpression) String() string {
 }
 
 type LogExpression struct {
-	Token token.Token
-	Value string
-	Left  Node
-	Right Node
+	Token    token.Token
+	Value    string
+	Left     Node
+	Right    Node
 	LogNodes []Node
 }
 

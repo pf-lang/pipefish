@@ -3,7 +3,7 @@ package dtypes_test
 import (
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/dtypes"
 )
 
 func TestStack(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/lexer"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/lexer"
 )
 
 type highlightWrapper struct {
@@ -88,7 +88,7 @@ func highlightGivenWrapper(code []rune, wrapper highlightWrapper) string {
 		// A logging statement.
 		case runes.CurrentRune() == '\\' && runes.PeekRune() == '\\':
 			result := "\\" + runes.ReadComment()
-			out.WriteString(wrapper.wrap(result, "logging"))	
+			out.WriteString(wrapper.wrap(result, "logging"))
 		// Or a snippet.
 		case runes.CurrentRune() == '-' && runes.PeekRune() == '-':
 			out.WriteString(wrapper.wrap("--", "reserved"))

@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/tim-hardcastle/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/settings"
 )
 
 type jsonRequest = struct {
@@ -17,7 +17,7 @@ type jsonRequest = struct {
 }
 
 type jsonResponse = struct {
-	Body    string
+	Body string
 }
 
 func Do(host, service, line, username, password string) string {
@@ -25,7 +25,7 @@ func Do(host, service, line, username, password string) string {
 	body, _ := json.Marshal(jRq)
 	request, err := http.NewRequest("POST", host, bytes.NewBuffer(body))
 	if err != nil {
-		return "error \"Can't parse request\"" 
+		return "error \"Can't parse request\""
 	}
 	request.Header.Set("Content-Type", "application/json; charset=UTF-8")
 

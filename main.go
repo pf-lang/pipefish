@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/tim-hardcastle/pipefish/source/hub"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/hub"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/text"
 )
 
 func main() {
@@ -28,7 +28,7 @@ func main() {
 		case "-r", "--run", "run":
 			hub.StartServiceFromCli()
 		case "-t", "--tui", "tui": // Left blank to avoid the default.
-		case "-w", "--w", "wiki":  
+		case "-w", "--w", "wiki":
 			hub.GetWiki()
 		default:
 			os.Stdout.WriteString("\nPipefish doesn't recognize the command '" + os.Args[1] + "'.\n")

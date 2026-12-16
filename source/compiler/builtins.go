@@ -1,9 +1,9 @@
 package compiler
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
-	"github.com/tim-hardcastle/pipefish/source/vm"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/vm"
 )
 
 type functionAndReturnType struct {
@@ -40,7 +40,7 @@ var BUILTINS = map[string]functionAndReturnType{
 	"first_in_tuple":            {(*Compiler).btFirstInTuple, AltType()}, // Types need to be added by the caller.
 	"float_of_int":              {(*Compiler).btFloatOfInt, AltType(values.FLOAT)},
 	"float_of_string":           {(*Compiler).btFloatOfString, AltType(values.ERROR, values.FLOAT)},
-	"get_file_system":			 {(*Compiler).btGetFileSystem , AltType()},   // Types need to be added by the caller.
+	"get_file_system":           {(*Compiler).btGetFileSystem, AltType()}, // Types need to be added by the caller.
 	"get_from_input":            {(*Compiler).btGetFromInput, AltType(values.SUCCESSFUL_VALUE)},
 	"get_from_masked_input":     {(*Compiler).btGetFromMaskedInput, AltType(values.SUCCESSFUL_VALUE)},
 	"get_pf_from_json":          {(*Compiler).btGetPfFromJson, AltType()},     // Types need to be added by the caller.

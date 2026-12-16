@@ -3,11 +3,11 @@ package initializer
 import (
 	"strconv"
 
-	"github.com/tim-hardcastle/pipefish/source/compiler"
-	"github.com/tim-hardcastle/pipefish/source/parser"
-	"github.com/tim-hardcastle/pipefish/source/settings"
-	"github.com/tim-hardcastle/pipefish/source/token"
-	"github.com/tim-hardcastle/pipefish/source/values"
+	"github.com/pf-lang/pipefish/source/compiler"
+	"github.com/pf-lang/pipefish/source/parser"
+	"github.com/pf-lang/pipefish/source/settings"
+	"github.com/pf-lang/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/values"
 )
 
 // When we first scan the stream of tokens, it is convenient to break it down into chunks
@@ -191,7 +191,7 @@ func (tc *tokenizedExternalOrImportDeclaration) api() (string, string, bool) {
 	if tc.private || settings.MandatoryImportSet().Contains(tc.name.Source) || tc.golang {
 		return "", "", false
 	}
-	return tc.name.Literal + " (\"" + tc.path.Literal +"\")", tc.docString, true
+	return tc.name.Literal + " (\"" + tc.path.Literal + "\")", tc.docString, true
 }
 
 type tokenizedFunctionDeclaration struct {

@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/tim-hardcastle/pipefish/source/test_helper"
-	"github.com/tim-hardcastle/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/test_helper"
+	"github.com/pf-lang/pipefish/source/text"
 )
 
 // The only way to test the test helper is to run one of each of the tests it supports. Which we

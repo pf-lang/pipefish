@@ -3,7 +3,7 @@ package err
 import (
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/token"
 
 	"fmt"
 	"strconv"

@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/dtypes"
 )
 
 type Renderer struct {
@@ -90,8 +90,8 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			}
 			sb.WriteString("<blockquote>" + result + "</blockquote>")
 		case mdCodeBlock:
-			switch{
-			case dtypes.SetOf("pf-coder", "pf-editor", "pf-ide", "pf-reader", "pf-service", "pf-tui").Contains(n.tag) :
+			switch {
+			case dtypes.SetOf("pf-coder", "pf-editor", "pf-ide", "pf-reader", "pf-service", "pf-tui").Contains(n.tag):
 				result := ""
 				for _, line := range n.lines {
 					result = result + sep + codeHighlighter(line)
@@ -115,7 +115,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			case n.tag == "mermaid":
 				sb.WriteString("<pre class=\"mermaid\">\n")
 				sb.WriteString(strings.Join(n.lines, "\n"))
-				sb.WriteString("\n</pre>")	
+				sb.WriteString("\n</pre>")
 			default:
 				sb.WriteString("<pre class=\"code-block\" data-label=\"")
 				sb.WriteString(n.tag)

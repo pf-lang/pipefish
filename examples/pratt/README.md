@@ -42,7 +42,7 @@ It also has the advantage that it is easy to peek inside the workings of it as i
 
 Writing an interpreter/compiler allows us to structure our code very nicely with modularity and encapsulation. For convenience, we're *not* going to do that, and instead will use `include` statements to smoosh our little files together into programs that promiscuously share even their `private` functions.
 
-All the files can be found in the [examples/pratt folder of the Pipefish repo](https://github.com/tim-hardcastle/pipefish/tree/main/examples/pratt).
+All the files can be found in the [examples/pratt folder of the Pipefish repo](https://github.com/pf-lang/pipefish/tree/main/examples/pratt).
 
 ## The lexer
 
@@ -109,7 +109,7 @@ An expression such as `1 +` would be **ill-formed**, since `+` requires two oper
 
 ## Evaluating RPN by rewriting
 
-There are a number of ways to evaluate such an expression. One is to look (at random if you like) for any sequence where n numbers are followed by an operator of arity n, e.g. when `!` follows one number or `*` follows two numbers. Then you calculate that bit of the expression and replace it. You continue doing that until you have one number left. (The proof that this must terminate with one number on the stack if the expression is well-formed is left as an exercise for the reader.) The fact that you can evaluate things by rewriting them can be used for serious purposes, [or for silly ones](https://github.com/tim-hardcastle/pipefish/tree/main/examples/rofl).
+There are a number of ways to evaluate such an expression. One is to look (at random if you like) for any sequence where n numbers are followed by an operator of arity n, e.g. when `!` follows one number or `*` follows two numbers. Then you calculate that bit of the expression and replace it. You continue doing that until you have one number left. (The proof that this must terminate with one number on the stack if the expression is well-formed is left as an exercise for the reader.) The fact that you can evaluate things by rewriting them can be used for serious purposes, [or for silly ones](https://github.com/pf-lang/pipefish/tree/main/examples/rofl).
 
 ## Evaluating RPN with a stack machine
 
@@ -121,7 +121,7 @@ The algorithm is this. We start at the head of our list of tokens with an empty 
 * If the head of the tokens is a number is a symbol of arity `n`, remove it from the head, pop `n` numbers off the stack, apply the operation to them, and push the result (necessarily another number) onto the stack. If there *aren't* `n` numbers on the stack, the expression is ill-formed and we throw an error.
 * We repeat this until we run out of symbols. At that point if we have exactly one number on the stack, this is the correct answer, and if we don't have exactly one number on the stack, then the expression was ill-formed to start with.
 
-This description of the algorithm should give you some insight into the advantages of RPN. There is a sense in which it is in the "right" order, in that we obviously need to put our values into the memory of our machine before we can apply an operation to them. Given the RPN form, we can just move linearly along the tokens processing them one at a time. To emphasize this point, I will write the main body of this algorithm using a `for` loop (a [pure, referentially transparent `for` loop in which all the variables are immutable](https://github.com/tim-hardcastle/Pipefish/wiki/For-loops)).
+This description of the algorithm should give you some insight into the advantages of RPN. There is a sense in which it is in the "right" order, in that we obviously need to put our values into the memory of our machine before we can apply an operation to them. Given the RPN form, we can just move linearly along the tokens processing them one at a time. To emphasize this point, I will write the main body of this algorithm using a `for` loop (a [pure, referentially transparent `for` loop in which all the variables are immutable](https://github.com/pf-lang/pipefish/wiki/For-loops)).
 
 ```
 include

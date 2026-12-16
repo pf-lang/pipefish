@@ -5,7 +5,7 @@ package main
 import (
 	"syscall/js"
 
-	"github.com/tim-hardcastle/pipefish/source/renderer"
+	"github.com/pf-lang/pipefish/source/renderer"
 )
 
 func main() {

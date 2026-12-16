@@ -1,8 +1,8 @@
 package parser
 
 import (
-	"github.com/tim-hardcastle/pipefish/source/dtypes"
-	"github.com/tim-hardcastle/pipefish/source/token"
+	"github.com/pf-lang/pipefish/source/dtypes"
+	"github.com/pf-lang/pipefish/source/token"
 )
 
 // Data and fuctions for sorting out the operator precedences.

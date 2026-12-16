@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/tim-hardcastle/pipefish/source/initializer"
+	"github.com/pf-lang/pipefish/source/initializer"
 )
 
 func main() {

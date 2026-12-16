@@ -7,12 +7,12 @@ import (
 	"strings"
 	"syscall/js"
 
-	"github.com/tim-hardcastle/pipefish/source/err"
-	"github.com/tim-hardcastle/pipefish/source/filesystem"
-	"github.com/tim-hardcastle/pipefish/source/initializer"
-	"github.com/tim-hardcastle/pipefish/source/pf"
-	"github.com/tim-hardcastle/pipefish/source/text"
-	"github.com/tim-hardcastle/pipefish/web-component/generated-go/registry"
+	"github.com/pf-lang/pipefish/source/err"
+	"github.com/pf-lang/pipefish/source/filesystem"
+	"github.com/pf-lang/pipefish/source/initializer"
+	"github.com/pf-lang/pipefish/source/pf"
+	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/web-component/generated-go/registry"
 )
 
 var (
@@ -145,8 +145,8 @@ func do(this js.Value, args []js.Value) any {
 
 		return operationResult(
 			text.GetTuiRenderer(-1)(
-				"[0] " + text.ERROR + e.Message +
-					err.DescribePos(e.Token) + ".",
+				"[0] "+text.ERROR+e.Message+
+					err.DescribePos(e.Token)+".",
 			),
 			nil,
 		)
