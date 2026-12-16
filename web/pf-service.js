@@ -92,7 +92,7 @@ class PipefishService extends HTMLElement {
         const paths = [];
 
         for (const file of files) {
-            this.rememberOriginalFile(file.path);
+            this.rememberOriginalFile(file.path, file.data);
 
             if (!this.vfs.fileExists(file.path)) {
                 const slash = file.path.lastIndexOf("/");
@@ -205,7 +205,7 @@ class PipefishService extends HTMLElement {
         return window.pipefishDo(this.serviceIndex, line);
     }
 
-    rememberOriginalFile(path) {
+    rememberOriginalFile(path, initialData) {
         let originals = originalFiles.get(this.vfs);
 
         if (!originals) {
@@ -220,7 +220,7 @@ class PipefishService extends HTMLElement {
                 normalized,
                 this.vfs.fileExists(normalized)
                     ? this.vfs.readFile(normalized)
-                    : null
+                    : new Uint8Array(initialData)
             );
         }
     }
