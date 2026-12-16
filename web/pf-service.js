@@ -11,6 +11,7 @@ class PipefishService extends HTMLElement {
         this.ready = loadWasm();
         this.source = null;
         this.serviceIndex = null;
+        this.filepath = "";
 
         this.fileExtractor = async (path, filename) => {
             const url = new URL(
@@ -57,14 +58,8 @@ class PipefishService extends HTMLElement {
         return await this.compile(this.source);
     }
 
-    async getFilepath() {
-        await this.ready;
-
-        if (this.serviceIndex === null) {
-            return "";
-        }
-
-        return window.pipefishGetFilepath(this.serviceIndex);
+    getFilepath() {
+        return this.filepath;
     }
 
     async compile(source) {
@@ -89,9 +84,16 @@ class PipefishService extends HTMLElement {
             ];
         }
 
-        const paths = [];
+                const paths = [];
+            this.filepath = "";
 
-        for (const file of files) {
+            for (const file of files) {
+                if (
+                    !this.filepath &&
+                    file.path.endsWith(".pf")
+                ) {
+                    this.filepath = file.path;
+                }
             this.rememberOriginalFile(file.path, file.data);
 
             if (!this.vfs.fileExists(file.path)) {

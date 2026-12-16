@@ -102,20 +102,6 @@ func getErrorReport(this js.Value, args []js.Value) any {
 	return nil
 }
 
-func getFilepath(this js.Value, args []js.Value) any {
-	if len(args) == 0 {
-		return ""
-	}
-
-	index := args[0].Int()
-
-	if index < 0 || index >= len(mainFilepaths) {
-		return ""
-	}
-
-	return mainFilepaths[index]
-}
-
 func compileMain(this js.Value, args []js.Value) any {
 	service, err := getService(args[0])
 	if err != nil {
@@ -213,11 +199,6 @@ func main() {
 	js.Global().Set(
 		"pipefishDo",
 		js.FuncOf(do),
-	)
-
-	js.Global().Set(
-		"pipefishGetFilepath",
-		js.FuncOf(getFilepath),
 	)
 
 	js.Global().Set(
