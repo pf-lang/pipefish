@@ -109,22 +109,25 @@ class PipefishService extends HTMLElement {
             paths.push(file.path);
         }
 
-        const result = await window.pipefishCompile(this.vfs, paths);
+        const response = await window.pipefishCompile(this.vfs, paths);
 
-        if (Number.isInteger(result)) {
-            this.serviceIndex = result;
-        } else {
-            return "failed to compile service";
+        if (!Number.isInteger(response?.serviceIndex)) {
+            throw new Error(
+                response?.error || "Failed to compile service"
+            );
         }
 
-        const errorReport = await window.pipefishGetErrorReport(result);
-        if (errorReport) {
-            this.compileTimeErrors =
-                await window.pipefishRenderMdAsHtml(errorReport);
-        }
+        this.serviceIndex = response.serviceIndex;
+        await this.updateErrorReport(response.errorReport);
 
         this.source = source;
-        return result;
+        return this.serviceIndex;
+    }
+
+    async updateErrorReport(errorReport) {
+        this.compileTimeErrors = errorReport
+            ? await window.pipefishRenderMdAsHtml(errorReport)
+            : "";
     }
 
     async getErrorReport() {
@@ -150,18 +153,7 @@ class PipefishService extends HTMLElement {
     }
 
     async compileMain() {
-        await this.ready;
-        this.compileTimeErrors = "";
-
-        await window.pipefishDo(this.serviceIndex, "");
-
-        const errorReport =
-            await window.pipefishGetErrorReport(this.serviceIndex);
-
-        if (errorReport) {
-            this.compileTimeErrors =
-                await window.pipefishRenderMdAsHtml(errorReport);
-        }
+        await this.do("");
     }
 
     parseDirectory(lines) {
@@ -209,7 +201,18 @@ class PipefishService extends HTMLElement {
             throw new Error("Service has not been compiled");
         }
 
-        return window.pipefishDo(this.serviceIndex, line);
+        const response = await window.pipefishDo(
+            this.serviceIndex,
+            line
+        );
+
+        if (response?.ok === false) {
+            throw new Error(response.error);
+        }
+
+        await this.updateErrorReport(response.errorReport);
+
+        return response.result;
     }
 
     rememberOriginalFile(path, initialData) {

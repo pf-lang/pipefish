@@ -67,14 +67,24 @@ func compile(this js.Value, args []js.Value) any {
 		},
 	)
 
-	services = append(services, service)
-	mainFilepaths = append(mainFilepaths, mainFilepath)
-
 	if err != nil {
 		return errorResult(err.Error())
 	}
 
-	return len(services) - 1
+	services = append(services, service)
+	mainFilepaths = append(mainFilepaths, mainFilepath)
+
+	returnValue := js.Global().Get("Object").New()
+	returnValue.Set("serviceIndex", len(services)-1)
+
+	report := getServiceErrorReport(service)
+	if report == nil {
+		returnValue.Set("errorReport", js.Null())
+	} else {
+		returnValue.Set("errorReport", report)
+	}
+
+	return returnValue
 }
 
 func getService(index js.Value) (*pf.Service, error) {
@@ -87,39 +97,24 @@ func getService(index js.Value) (*pf.Service, error) {
 	return services[i], nil
 }
 
-func getErrorReport(this js.Value, args []js.Value) any {
-	i := args[0].Int()
-
-	if i < 0 || i >= len(services) {
-		return fmt.Sprintf("invalid service index: %d", i)
-	}
-
-	if services[i].IsBroken() {
-		report, _ := services[i].GetErrorReport()
-		return report
-	}
-
-	return nil
-}
-
 func do(this js.Value, args []js.Value) any {
 	service, e := getService(args[0])
 	if e != nil {
-		return e.Error()
+		return errorResult(e.Error())
 	}
 
 	code := args[1].String()
 
-		if code == "" {
+	if code == "" {
 		mainFilepath := mainFilepaths[args[0].Int()]
 
 		main, err := fs.ReadFile(mainFilepath)
 		if err != nil {
-			return err.Error()
+			return errorResult(err.Error())
 		}
 
 		if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
-			return ""
+			return operationResult("", getServiceErrorReport(service))
 		}
 
 		service.Update(
@@ -128,14 +123,17 @@ func do(this js.Value, args []js.Value) any {
 			},
 		)
 
-		return ""
+		return operationResult("", getServiceErrorReport(service))
 	}
 
 	result, _ := service.Do(code)
 
 	if errorsExist, _ := service.ErrorsExist(); errorsExist {
 		errors, _ := service.GetErrorReport()
-		return text.GetTuiRenderer(-1)(errors)
+		return operationResult(
+			text.GetTuiRenderer(-1)(errors),
+			errors,
+		)
 	}
 
 	if result.T == pf.ERROR {
@@ -145,19 +143,25 @@ func do(this js.Value, args []js.Value) any {
 			e = err.CreateErr(e.ErrorId, e.Token, e.Args...)
 		}
 
-		return text.GetTuiRenderer(-1)(
-			"[0] " + text.ERROR + e.Message +
-				err.DescribePos(e.Token) + ".",
+		return operationResult(
+			text.GetTuiRenderer(-1)(
+				"[0] " + text.ERROR + e.Message +
+					err.DescribePos(e.Token) + ".",
+			),
+			nil,
 		)
 	}
 
 	dump, _ := service.Dump()
 
 	if service.PostHappened() {
-		return dump
+		return operationResult(dump, nil)
 	}
 
-	return dump + service.ToString(result)
+	return operationResult(
+		dump+service.ToString(result),
+		nil,
+	)
 }
 
 func errorResult(message string) js.Value {
@@ -167,17 +171,34 @@ func errorResult(message string) js.Value {
 	return result
 }
 
+func operationResult(result string, report any) js.Value {
+	value := js.Global().Get("Object").New()
+	value.Set("result", result)
+
+	if report == nil {
+		value.Set("errorReport", js.Null())
+	} else {
+		value.Set("errorReport", report)
+	}
+
+	return value
+}
+
+func getServiceErrorReport(service *pf.Service) any {
+	if !service.IsBroken() {
+		return nil
+	}
+
+	report, _ := service.GetErrorReport()
+	return report
+}
+
 func main() {
 	initializer.RegisterWasmGoPackages(registry.Packages)
 
 	js.Global().Set(
 		"pipefishCompile",
 		js.FuncOf(compile),
-	)
-
-	js.Global().Set(
-		"pipefishGetErrorReport",
-		js.FuncOf(getErrorReport),
 	)
 
 	js.Global().Set(
