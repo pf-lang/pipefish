@@ -102,33 +102,6 @@ func getErrorReport(this js.Value, args []js.Value) any {
 	return nil
 }
 
-func compileMain(this js.Value, args []js.Value) any {
-	service, err := getService(args[0])
-	if err != nil {
-		return err.Error()
-	}
-
-	mainFilepath := mainFilepaths[args[0].Int()]
-
-	main, err := fs.ReadFile(mainFilepath)
-	if err != nil {
-		return err.Error()
-	}
-
-	if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
-		errorReport, _ := service.GetErrorReport()
-		return errorReport
-	}
-
-	service.Update(
-		pf.Dependencies{
-			OutHandler: service.MakeCapturingOutHandler(),
-		},
-	)
-
-	return nil
-}
-
 func do(this js.Value, args []js.Value) any {
 	service, e := getService(args[0])
 	if e != nil {
@@ -137,8 +110,24 @@ func do(this js.Value, args []js.Value) any {
 
 	code := args[1].String()
 
-	if code == "" {
-		compileMain(this, []js.Value{args[0]})
+		if code == "" {
+		mainFilepath := mainFilepaths[args[0].Int()]
+
+		main, err := fs.ReadFile(mainFilepath)
+		if err != nil {
+			return err.Error()
+		}
+
+		if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
+			return ""
+		}
+
+		service.Update(
+			pf.Dependencies{
+				OutHandler: service.MakeCapturingOutHandler(),
+			},
+		)
+
 		return ""
 	}
 
@@ -189,11 +178,6 @@ func main() {
 	js.Global().Set(
 		"pipefishGetErrorReport",
 		js.FuncOf(getErrorReport),
-	)
-
-	js.Global().Set(
-		"pipefishCompileMain",
-		js.FuncOf(compileMain),
 	)
 
 	js.Global().Set(

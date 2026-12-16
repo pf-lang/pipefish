@@ -56,7 +56,6 @@ const deadline = Date.now() + 10000;
         if (
             window.pipefishCompile &&
             window.pipefishGetErrorReport &&
-            window.pipefishCompileMain &&
             window.pipefishDo &&
             window.pipefishHighlight &&
             window.pipefishRenderMdAsHtml &&

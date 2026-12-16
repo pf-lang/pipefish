@@ -152,10 +152,15 @@ class PipefishService extends HTMLElement {
     async compileMain() {
         await this.ready;
         this.compileTimeErrors = "";
-        await window.pipefishCompileMain(this.serviceIndex);
-        const errorReport = await window.pipefishGetErrorReport(this.serviceIndex);
+
+        await window.pipefishDo(this.serviceIndex, "");
+
+        const errorReport =
+            await window.pipefishGetErrorReport(this.serviceIndex);
+
         if (errorReport) {
-            this.compileTimeErrors = await window.pipefishRenderMdAsHtml(errorReport);
+            this.compileTimeErrors =
+                await window.pipefishRenderMdAsHtml(errorReport);
         }
     }
 
