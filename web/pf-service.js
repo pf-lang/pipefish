@@ -129,7 +129,7 @@ class PipefishService extends HTMLElement {
 
     async updateErrorReport(errorReport) {
         this.compileTimeErrors = errorReport
-            ? await window.pipefishRenderMdAsHtml(errorReport)
+            ? this.renderer.renderMarkdown(errorReport)
             : "";
     }
 
