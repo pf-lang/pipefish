@@ -249,8 +249,6 @@ class PipefishEditor extends HTMLElement {
             setFlags(this, flags);
             this.setMinimized(!!this.flags.minimize)
 
-            await this.ready;
-
             const firstLine = source.trim().split(/\r?\n/, 1)[0].trim();
 
             this.menu.projectName = firstLine.startsWith("./")
@@ -264,8 +262,6 @@ class PipefishEditor extends HTMLElement {
     }
 
     async build(fileExtractor) {
-        await this.ready;
-
         if (!this.initialization) {
             await this.initialize(this.textContent);
         } else {
@@ -278,18 +274,10 @@ class PipefishEditor extends HTMLElement {
 
         this.fileManager.vfs = this.vfs;
 
-        const bytes = await this.reader.build(fileExtractor);
-
-        if (!this.hasAttribute("managed")) {
-            await window.pipefishCompile(this.reader.files);
-        }
-
-        return bytes;
+        return await this.reader.build(fileExtractor);
     }
 
     async display(source) {
-        await this.ready;
-
         await this.reader.display(
             new TextEncoder().encode(source)
         );

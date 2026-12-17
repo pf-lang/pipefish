@@ -312,7 +312,7 @@ class PipefishReader extends HTMLElement {
 
         this.style.height = "";
 
-        const result = displayFile({
+        const result = await displayFile({
             path: this.currentFile,
             data,
             text: this.text,

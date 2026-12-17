@@ -1,4 +1,5 @@
 import { highlightMarkdown } from "./markdown-highlighter.js";
+import { initialize } from "../../klee/klee-server.js";
 
 export const MAX_TEXT_FILE_SIZE = 512 * 1024;
 
@@ -115,10 +116,12 @@ export function decodeFileText(data) {
     return new TextDecoder("utf-8").decode(data);
 }
 
-export function getFileHighlighter(info) {
+export async function getFileHighlighter(info) {
     switch (info.highlighting) {
-        case "pipefish":
-            return source => window.pipefishHighlight(source);
+        case "pipefish": {
+            const service = await initialize("", null);
+            return service.highlight;
+        }
 
         case "markdown":
             return highlightMarkdown;
@@ -134,7 +137,7 @@ export function getFileHighlighter(info) {
  * The caller remains responsible for revoking the returned imageURL
  * when the displayed file changes or the display is cleared.
  */
-export function displayFile({
+export async function displayFile({
     path,
     data,
     text,
@@ -183,7 +186,7 @@ export function displayFile({
 
     const source = decodeFileText(data);
 
-    text.highlighter = getFileHighlighter(info);
+    text.highlighter = await getFileHighlighter(info);
     text.value = source;
     text.style.display = "block";
 

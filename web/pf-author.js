@@ -205,7 +205,7 @@ class PfAuthor extends PfBook {
             return;
         }
 
-        this.showOtherFile(path, data);
+        await this.showOtherFile(path, data);
     }
 
     showStandaloneMarkdown(path, data) {
@@ -233,7 +233,7 @@ class PfAuthor extends PfBook {
         );
     }
 
-    showOtherFile(path, data) {
+    async showOtherFile(path, data) {
         const writer = this.querySelector("pf-writer");
         const navigation = this.querySelector(".page-navigation");
         const fileView = this.getFileView();
@@ -249,7 +249,7 @@ class PfAuthor extends PfBook {
             this.fileViewImageURL = null;
         }
 
-        const result = displayFile({
+        const result = await displayFile({
             path,
             data,
             text: fileView.text,

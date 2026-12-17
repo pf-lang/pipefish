@@ -1,6 +1,6 @@
-import { loadWasm } from "./assets/pf-wasm.js";
 import { setFlags } from "./assets/flags.js";
 import { loadRenderer } from "./assets/renderer-wasm.js";
+import { initialize } from "../klee/klee-server.js";
 
 // Original file contents, shared by all services using the same VFS.
 const originalFiles = new WeakMap();
@@ -9,9 +9,8 @@ class PipefishService extends HTMLElement {
     constructor() {
         super();
 
-        this.ready = loadWasm();
         this.source = null;
-        this.serviceIndex = null;
+        this.service = null;
         this.filepath = "";
 
         this.fileExtractor = async (path, filename) => {
@@ -48,8 +47,7 @@ class PipefishService extends HTMLElement {
     }
 
     async build(fileExtractor, vfs) {
-        const renderer = await loadRenderer();
-        this.renderer = renderer
+        this.renderer = await loadRenderer();
         await this.initialization;
 
         if (fileExtractor) {
@@ -66,8 +64,6 @@ class PipefishService extends HTMLElement {
     }
 
     async compile(source) {
-        await this.ready;
-
         if (!this.vfs) {
             throw new Error("No VFS was supplied to the service");
         }
@@ -87,16 +83,16 @@ class PipefishService extends HTMLElement {
             ];
         }
 
-                const paths = [];
-            this.filepath = "";
+        this.filepath = "";
 
-            for (const file of files) {
-                if (
-                    !this.filepath &&
-                    file.path.endsWith(".pf")
-                ) {
-                    this.filepath = file.path;
-                }
+        for (const file of files) {
+            if (
+                !this.filepath &&
+                file.path.endsWith(".pf")
+            ) {
+                this.filepath = file.path;
+            }
+
             this.rememberOriginalFile(file.path, file.data);
 
             if (!this.vfs.fileExists(file.path)) {
@@ -108,23 +104,21 @@ class PipefishService extends HTMLElement {
 
                 this.vfs.writeFile(file.path, file.data);
             }
-
-            paths.push(file.path);
         }
 
-        const response = await window.pipefishCompile(this.vfs, paths);
-
-        if (!Number.isInteger(response?.serviceIndex)) {
-            throw new Error(
-                response?.error || "Failed to compile service"
-            );
+        if (!this.filepath) {
+            throw new Error("No Pipefish source file was found");
         }
 
-        this.serviceIndex = response.serviceIndex;
-        await this.updateErrorReport(response.errorReport);
+        this.service = await initialize(this.filepath, this.vfs);
+
+        await this.updateErrorReport(
+            this.service.errorReport ??
+            this.service.initializationError
+        );
 
         this.source = source;
-        return this.serviceIndex;
+        return this.service;
     }
 
     async updateErrorReport(errorReport) {
@@ -134,7 +128,6 @@ class PipefishService extends HTMLElement {
     }
 
     async getErrorReport() {
-        await this.ready;
         return this.compileTimeErrors;
     }
 
@@ -198,16 +191,11 @@ class PipefishService extends HTMLElement {
     }
 
     async do(line) {
-        await this.ready;
-
-        if (this.serviceIndex === null) {
-            throw new Error("Service has not been compiled");
+        if (!this.service) {
+            throw new Error("Service has not been initialized");
         }
 
-        const response = await window.pipefishDo(
-            this.serviceIndex,
-            line
-        );
+        const response = await this.service.do(line);
 
         if (response?.ok === false) {
             throw new Error(response.error);
@@ -216,6 +204,14 @@ class PipefishService extends HTMLElement {
         await this.updateErrorReport(response.errorReport);
 
         return response.result;
+    }
+
+    async highlight(source) {
+        if (!this.service) {
+            throw new Error("Service has not been initialized");
+        }
+
+        return this.service.highlight(source);
     }
 
     rememberOriginalFile(path, initialData) {
@@ -293,7 +289,6 @@ class PipefishService extends HTMLElement {
             }
         }
     }
-
 }
 
 customElements.define(

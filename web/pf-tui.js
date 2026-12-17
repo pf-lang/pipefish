@@ -1,17 +1,11 @@
 import "./pf-service.js";
-import "./pf-highlighter.js";
 import { setFlags } from "./assets/flags.js";
 
 class PipefishTui extends HTMLElement {
     constructor() {
         super();
 
-        const highlighter =
-            document.createElement("pf-highlighter");
-
         this.service = null;
-        this.highlighter = highlighter;
-        this.ready = highlighter.ready;
         this.initialized = Promise.resolve();
 
         this.history = [];
@@ -90,9 +84,7 @@ class PipefishTui extends HTMLElement {
             await this.ready;
 
             highlightedInput.innerHTML =
-                await this.highlighter.highlight(
-                    input.value
-                );
+                await this.service.highlight(input.value);
 
             this.updateInputHeight();
             input.scrollTop = input.scrollHeight;
@@ -308,7 +300,6 @@ class PipefishTui extends HTMLElement {
     }
 
     async _initialize(source) {
-        await this.ready;
         await this.service.initialize(source, this.flags);
     }
 
@@ -322,7 +313,6 @@ class PipefishTui extends HTMLElement {
     }
 
     async do(line) {
-        await this.ready;
         const result = this.service.do(line);
         return result;
     }
@@ -528,14 +518,13 @@ class PipefishTui extends HTMLElement {
         entry.append(
             this.prompt.cloneNode(true),
             Object.assign(document.createElement("span"), {
-                innerHTML: await this.highlighter.highlight(command)
+                innerHTML: await this.service.highlight(command)
             })
         );
 
         this.transcript.appendChild(entry);
 
         try {
-            await this.service.ready;
 
             const result =
                 await this.service.do(command);

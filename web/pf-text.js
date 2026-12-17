@@ -1,5 +1,3 @@
-import "./pf-highlighter.js";
-
 class PfText extends HTMLElement {
     constructor() {
         super();
