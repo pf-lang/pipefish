@@ -1,5 +1,6 @@
 import { loadWasm } from "./assets/pf-wasm.js";
 import { setFlags } from "./assets/flags.js";
+import { loadRenderer } from "./assets/renderer-wasm.js";
 
 // Original file contents, shared by all services using the same VFS.
 const originalFiles = new WeakMap();
@@ -47,6 +48,8 @@ class PipefishService extends HTMLElement {
     }
 
     async build(fileExtractor, vfs) {
+        const renderer = await loadRenderer();
+        this.renderer = renderer
         await this.initialization;
 
         if (fileExtractor) {

@@ -217,16 +217,6 @@ func main() {
 	)
 
 	js.Global().Set(
-		"pipefishRenderMdAsHtml",
-		js.FuncOf(func(
-			this js.Value,
-			args []js.Value,
-		) interface{} {
-			return text.RenderMdAsBookHtml(args[0].String())
-		}),
-	)
-
-	js.Global().Set(
 		"pipefishWasmReady",
 		true,
 	)
