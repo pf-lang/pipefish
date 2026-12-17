@@ -11,7 +11,7 @@ on:
       - 'badge.svg'
 
 concurrency:
-  group: tests-${{ github.ref }}
+  group: main-branch-writers-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
