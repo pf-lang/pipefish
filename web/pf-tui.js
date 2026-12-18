@@ -286,6 +286,7 @@ class PipefishTui extends HTMLElement {
     }
 
     async build(fileExtractor, vfs) {
+
         await this.initialized;
 
         this.built = this.service.build(fileExtractor, vfs);
@@ -514,6 +515,7 @@ class PipefishTui extends HTMLElement {
 
     async executeReplCommand(command) {
         await this.initialized;
+        if (this.built) await this.built;
         this.history.push(command);
         this.historyIndex = this.history.length;
         this.historyDraft = "";
@@ -521,6 +523,11 @@ class PipefishTui extends HTMLElement {
             document.createElement("pre");
 
         entry.classList.add("transcript-input");
+
+        console.log("service:", this.service);
+        console.log("service type:", this.service?.constructor?.name);
+        console.log("highlight:", this.service?.highlight);
+        console.log("inner service:", this.service?.service);
 
         entry.append(
             this.prompt.cloneNode(true),
