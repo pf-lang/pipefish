@@ -345,7 +345,7 @@ class PFFiles extends HTMLElement {
 
 }
 
-customElements.define("pf-files", PFFiles);
+customElements.define("klee-files", PFFiles);
 
 export function makeAuthorFileExtractor(vfs, bookRoot) {
     return async function authorFileExtractor(path, filename) {

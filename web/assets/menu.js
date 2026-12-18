@@ -186,4 +186,4 @@ class PipefishMenu extends HTMLElement {
     }
 }
 
-customElements.define("pf-menu", PipefishMenu);
+customElements.define("klee-menu", PipefishMenu);

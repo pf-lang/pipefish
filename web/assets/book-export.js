@@ -1,11 +1,11 @@
 const BOOK_CSS =
-    "https://pf-lang.github.io/pipefish/assets/pf-book.css";
+    "https://pf-lang.github.io/pipefish/assets/klee-book.css";
 
 const FONTS_CSS =
     "https://pf-lang.github.io/pipefish/assets/fonts.css";
 
 const BOOK_COMPONENT =
-    "https://pf-lang.github.io/pipefish/pf-book.js";
+    "https://pf-lang.github.io/pipefish/klee-book.js";
 
 function normalizePath(path) {
     return path
@@ -62,7 +62,7 @@ function makeIndexHTML(bookTitle) {
 </head>
 <body>
 
-    <pf-book src="book/"></pf-book>
+    <klee-book src="book/"></klee-book>
 
     <script type="module" src="${BOOK_COMPONENT}"></script>
 

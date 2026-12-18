@@ -703,6 +703,6 @@ class PfPublish extends HTMLElement {
     }
 }
 
-if (!customElements.get("pf-publish")) {
-    customElements.define("pf-publish", PfPublish);
+if (!customElements.get("klee-publish")) {
+    customElements.define("klee-publish", PfPublish);
 }

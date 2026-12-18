@@ -6,7 +6,7 @@ class PipefishFileMenu extends HTMLElement {
 
         this.attachShadow({ mode: "open" });
 
-        this.menu = document.createElement("pf-menu");
+        this.menu = document.createElement("klee-menu");
 
         this.menu.addEventListener("menu-select", event => {
             this.dispatchEvent(
@@ -53,4 +53,4 @@ class PipefishFileMenu extends HTMLElement {
     }
 }
 
-customElements.define("pf-file-menu", PipefishFileMenu);
+customElements.define("klee-file-menu", PipefishFileMenu);

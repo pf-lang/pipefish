@@ -28,4 +28,4 @@ Any of these can be a top-level component within the page. We can also have a `k
 klee-tui -> klee-service
 ```
 
-This is because the `klee-coder`, like everything else with a `klee-service` inside it, satisfies the same interface as a `klee-service`, and when a `pf-tui` is plugged into a `klee-ide`, it is just using the `pf-coder` as a `pf-service`.
+This is because the `klee-coder`, like everything else with a `klee-service` inside it, satisfies the same interface as a `klee-service`, and when a `klee-tui` is plugged into a `klee-ide`, it is just using the `klee-coder` as a `klee-service`.

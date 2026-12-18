@@ -105,7 +105,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				if mode != "service" {
 					sb.WriteString("<div class=\"vertical-break\"></div>")
 				}
-				sb.WriteString("<pf-")
+				sb.WriteString("<klee-")
 				sb.WriteString(mode)
 				sb.WriteString(" language=\"")
 				sb.WriteString(language)

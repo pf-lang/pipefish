@@ -7,11 +7,11 @@ import {
 const SAMPLE_BOOK_FILES = [
     "Contents.md",
     "Flags.md",
-    "Initializing-pf-components.md",
+    "Initializing-klee-components.md",
     "Introduction.md",
     "Markdown.md",
     "The-Books-menu.md",
-    "The-pf-components.md",
+    "The-klee-components.md",
     "The-structure-of-a-book.md",
     "rofl/examples/functions",
     "rofl/lib/logic",
@@ -51,7 +51,7 @@ export class AuthorVFS {
     async loadSampleFiles() {
         return Promise.all(
             SAMPLE_BOOK_FILES.map(async name => {
-                const path = `using-pf-author/${name}`;
+                const path = `using-klee-author/${name}`;
                 const url = new URL(path, document.baseURI);
 
                 const response = await fetch(url, {
@@ -88,7 +88,7 @@ export class AuthorVFS {
 
     async revertSampleBook() {
         const sampleFiles = await this.loadSampleFiles();
-        const sampleRoot = "using-pf-author";
+        const sampleRoot = "using-klee-author";
 
         if (this.fs.exists(sampleRoot)) {
             const files = this.fs.getFilenames(sampleRoot, true);
