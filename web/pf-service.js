@@ -1,6 +1,6 @@
 import { setFlags } from "./assets/flags.js";
 import { loadRenderer } from "./assets/renderer-wasm.js";
-import { initialize } from "../klee/klee-server.js";
+import { initialize } from "./klee/klee-server.js";
 
 // Original file contents, shared by all services using the same VFS.
 const originalFiles = new WeakMap();
