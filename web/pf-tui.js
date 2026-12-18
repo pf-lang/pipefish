@@ -86,7 +86,7 @@ class PipefishTui extends HTMLElement {
             }
 
             highlightedInput.innerHTML =
-                this.service.service.highlight(input.value);
+                await this.service.service.highlight(input.value);
 
             this.updateInputHeight();
             input.scrollTop = input.scrollHeight;
