@@ -119,15 +119,16 @@ class PipefishReader extends HTMLElement {
         return this.initialization;
     }
 
-    async build(fileExtractor) {
-        await this.initialization
+    async build(fileExtractor, vfs) {
+        await this.initialization;
 
         const service = await initialize("", null);
         this.highlighter = service.highlight;
 
         if (fileExtractor) {
-            this.fileExtractor = fileExtractor
+            this.fileExtractor = fileExtractor;
         }
+
         const files = await this.loadFiles(this.source);
         this.files = files;
 

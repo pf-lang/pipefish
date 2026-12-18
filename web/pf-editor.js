@@ -261,11 +261,15 @@ class PipefishEditor extends HTMLElement {
         return this.initialization;
     }
 
-    async build(fileExtractor) {
+    async build(fileExtractor, vfs) {
         if (!this.initialization) {
             await this.initialize(this.textContent);
         } else {
             await this.initialization;
+        }
+
+        if (vfs) {
+            this.vfs = vfs;
         }
 
         if (!this.vfs) {
