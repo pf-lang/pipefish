@@ -90,26 +90,33 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			}
 			sb.WriteString("<blockquote>" + result + "</blockquote>")
 		case mdCodeBlock:
+			split := strings.Split(n.tag, "-") 
 			switch {
-			case dtypes.SetOf("pf-coder", "pf-editor", "pf-ide", "pf-reader", "pf-service", "pf-tui").Contains(n.tag):
+			case len(split) == 2 && dtypes.SetOf("coder", "editor", "ide", "reader", "service", "tui").Contains(split[1]):
+				language := split[0]
+				mode := split[1]
+				println("language is", language)
+				println("mode is", mode)
 				result := ""
 				for _, line := range n.lines {
 					result = result + sep + codeHighlighter(line)
 					sep = "\n"
 				}
-				if n.tag != "pf-service" {
+				if mode != "service" {
 					sb.WriteString("<div class=\"vertical-break\"></div>")
 				}
-				sb.WriteString("<")
-				sb.WriteString(n.tag)
-				sb.WriteString(" data-flags='")
+				sb.WriteString("<pf-")
+				sb.WriteString(mode)
+				sb.WriteString(" language=\"")
+				sb.WriteString(language)
+				sb.WriteString("\" data-flags='")
 				sb.WriteString(n.flags)
 				sb.WriteString("'>")
 				sb.WriteString(result)
 				sb.WriteString("</")
 				sb.WriteString(n.tag)
 				sb.WriteString(">")
-				if n.tag != "pf-service" {
+				if mode != "service" {
 					sb.WriteString("<div class=\"vertical-break\"></div>")
 				}
 			case n.tag == "mermaid":
