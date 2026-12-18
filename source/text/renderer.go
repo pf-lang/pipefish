@@ -113,8 +113,8 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 				sb.WriteString(n.flags)
 				sb.WriteString("'>")
 				sb.WriteString(result)
-				sb.WriteString("</")
-				sb.WriteString(n.tag)
+				sb.WriteString("</klee-")
+				sb.WriteString(mode)
 				sb.WriteString(">")
 				if mode != "service" {
 					sb.WriteString("<div class=\"vertical-break\"></div>")
