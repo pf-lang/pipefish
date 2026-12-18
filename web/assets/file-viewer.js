@@ -1,5 +1,5 @@
 import { highlightMarkdown } from "./markdown-highlighter.js";
-import { initialize } from "../../klee/klee-server.js";
+import { initialize } from "../klee/klee-server.js";
 
 export const MAX_TEXT_FILE_SIZE = 512 * 1024;
 
