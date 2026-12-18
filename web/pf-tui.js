@@ -6,7 +6,7 @@ class PipefishTui extends HTMLElement {
         super();
 
         this.service = null;
-        this.initialized = Promise.resolve();
+        this.initialized = null;
 
         this.history = [];
         this.historyIndex = 0;
@@ -286,11 +286,13 @@ class PipefishTui extends HTMLElement {
     }
 
     async build(fileExtractor, vfs) {
-
-        await this.initialized;
+        if (!this.initialized) {
+            await this.initialize(this.textContent);
+        } else {
+            await this.initialized;
+        }
 
         this.built = this.service.build(fileExtractor, vfs);
-
         await this.built;
 
         const fp = await this.service.getFilepath();
