@@ -214,14 +214,6 @@ class PipefishService extends HTMLElement {
         return this.service.highlight(source);
     }
 
-    async highlight(source) {
-        if (!this.service) {
-            throw new Error("Service has not been initialized");
-        }
-
-        return this.service.highlight(source);
-    }
-
     rememberOriginalFile(path, initialData) {
         let originals = originalFiles.get(this.vfs);
 
