@@ -81,7 +81,6 @@ class PipefishTui extends HTMLElement {
         this.inputEditor = inputEditor;
 
         input.addEventListener("input", async () => {
-            await this.ready;
 
             highlightedInput.innerHTML =
                 await this.service.highlight(input.value);
