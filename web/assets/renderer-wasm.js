@@ -9,7 +9,7 @@ export function loadRenderer() {
         try {
             if (!window.Go) {
                 await loadScript(
-                    new URL("../../klee/wasm_exec.js", import.meta.url).href
+                    new URL("../klee/wasm_exec.js", import.meta.url).href
                 );
             }
 
