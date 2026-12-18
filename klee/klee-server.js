@@ -65,7 +65,7 @@ function loadRuntime() {
     runtimeReady = (async () => {
         if (!window.Go) {
             await loadScript(
-                new URL("./wasm_exec.js", import.meta.url).href
+                new URL("../assets/wasm_exec.js", import.meta.url).href
             );
         }
 
