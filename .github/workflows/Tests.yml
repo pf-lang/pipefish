@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'push' && 'main' || github.sha }}
           fetch-depth: 0
 
       - name: Set up Go
