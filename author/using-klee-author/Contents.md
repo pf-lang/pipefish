@@ -13,6 +13,6 @@
 
 ## Components
 
-- The pf-components
-- Initializing pf-components
+- The Klee components
+- Initializing Klee components
 - Flags

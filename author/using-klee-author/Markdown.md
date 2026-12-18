@@ -1,6 +1,6 @@
-## Pipefish books are written in markdown
+## Klee books are written in markdown
 
-We suppose that almost everyone reading this book already knows what markdown is: for those who don't, you can find an introduction to it [here](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax). Pipefish books implement a subset of GitHub-flavored markdown. This is a work in progress and not all features are implemented (e.g. footnotes): they will all be supplied in later versions. Features implemented so far include:
+We suppose that almost everyone reading this book already knows what markdown is: for those who don't, you can find an introduction to it [here](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax). Klee books implement a subset of GitHub-flavored markdown. Klee is a work in progress and not all features are implemented (e.g. footnotes): they will all be supplied in later versions. Features implemented so far include:
 
 - Headings
 - Bold and italic text
@@ -13,7 +13,7 @@ We suppose that almost everyone reading this book already knows what markdown is
 - Mermaid diagrams
 - Links
 
-The usual headings in a Pipefish book are `##` and `###`: `#` denotes the font automatically supplied for page titles and should usually not be used for anything else.
+The usual headings in a Klee book are `##` and `###`: `#` denotes the font automatically supplied for page titles and should usually not be used for anything else.
 
 We will look at code blocks and how they can be used to contain runnable code in [a later page](Initializing-pf-components.md).
 

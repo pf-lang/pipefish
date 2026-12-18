@@ -17,4 +17,4 @@ The menu has the following options:
 * `Revert` will revert a file or folder.
 * `Download` will download a file or folder.
 
-This will all seem very familiar to you if you've used the Files menu inside a Pipefish book, because it is in fact the same menu. The two differences are that `Open` can only be used on files and not on folders; and that if you've set up your book to work with GitHub Pages (as described on the next page) then `Revert` will revert to the version on GitHub.
+This will all seem very familiar to you if you've used the Files menu inside a Klee book, because it is in fact the same menu. The two differences are that `Open` can only be used on files and not on folders; and that if you've set up your book to work with GitHub Pages (as described on the next page) then `Revert` will revert to the version on GitHub.

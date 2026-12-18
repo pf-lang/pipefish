@@ -1,8 +1,8 @@
 ## Introduction
 
-The `Books` menu tells Pipefish Author to treat certain folders as books, and what to do with them when it does.
+The `Books` menu tells Klee Author to treat certain folders as books, and what to do with them when it does.
 
-We should be clear about the division of responsibilities. There is no option anywhere in the menus to create a book, or to create a page in a book, *as such*. What you do is use the `Files` menu's `New` to create a folder just like any other folder, use the `Files` menu's `New` to create `.md` pages in the root of that folder just like you'd create any other file, and then use the `Books` menu's `Open folder as book` option to tell Pipefish Author to treat the folder as a book.
+We should be clear about the division of responsibilities. There is no option anywhere in the menus to create a book, or to create a page in a book, *as such*. What you do is use the `Files` menu's `New` to create a folder just like any other folder, use the `Files` menu's `New` to create `.md` pages in the root of that folder just like you'd create any other file, and then use the `Books` menu's `Open folder as book` option to tell Klee Author to treat the folder as a book.
 
 ## The menu
 
