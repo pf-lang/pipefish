@@ -1,7 +1,7 @@
 import "./klee-page.js";
 
-const DEFAULT_LOGO = new URL("./assets/rene.png", import.meta.url).href;
-const DEFAULT_ICON = new URL("./assets/icon.ico", import.meta.url).href;
+const DEFAULT_LOGO = new URL("./assets/mythflower.png", import.meta.url).href;
+const DEFAULT_ICON = new URL("./assets/mythflower.ico", import.meta.url).href;
 
 function parseContents(text) {
     const sections = [];
@@ -372,7 +372,7 @@ export class PfBook extends HTMLElement {
             document.createElement("p");
 
         text.textContent =
-            "This page is powered by Pipefish.";
+            "This page is powered by Klee.";
 
         footer.appendChild(text);
         this.appendChild(footer);
