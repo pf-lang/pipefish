@@ -1,6 +1,6 @@
 import { setFlags } from "./assets/flags.js";
 import { loadRenderer } from "./assets/renderer-wasm.js";
-import { initialize } from "./klee/klee-server.js";
+import { initializeLanguageService } from "./assets/language-servers.js";
 
 // Original file contents, shared by all services using the same VFS.
 const originalFiles = new WeakMap();
@@ -35,6 +35,18 @@ class PipefishService extends HTMLElement {
 
             return new Uint8Array(await response.arrayBuffer());
         };
+    }
+
+    get language() {
+        const language = this.getAttribute("language");
+
+        if (!language) {
+            throw new Error(
+                "No language specified for klee-service"
+            );
+        }
+
+        return language;
     }
 
     async initialize(source, flags) {
@@ -110,7 +122,11 @@ class PipefishService extends HTMLElement {
             throw new Error("No Pipefish source file was found");
         }
 
-        this.service = await initialize(this.filepath, this.vfs);
+        this.service = await initializeLanguageService(
+            this.language,
+            this.filepath,
+            this.vfs
+        );
 
         await this.updateErrorReport(
             this.service.errorReport ??
