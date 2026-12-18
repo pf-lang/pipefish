@@ -1,6 +1,6 @@
 package text
 
-// This is the bit that knows how to render a page of a pf-book.
+// This is the bit that knows how to render a page of a klee-book.
 
 import (
 	"reflect"
@@ -90,7 +90,7 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			}
 			sb.WriteString("<blockquote>" + result + "</blockquote>")
 		case mdCodeBlock:
-			split := strings.Split(n.tag, "-") 
+			split := strings.Split(n.tag, "-")
 			switch {
 			case len(split) == 2 && dtypes.SetOf("coder", "editor", "ide", "reader", "service", "tui").Contains(split[1]):
 				language := split[0]
