@@ -81,14 +81,16 @@ class PipefishTui extends HTMLElement {
         this.inputEditor = inputEditor;
 
         input.addEventListener("input", async () => {
+            if (this.built) {
+                await this.built;
+            }
 
             highlightedInput.innerHTML =
-                await this.service.highlight(input.value);
+                this.service.service.highlight(input.value);
 
             this.updateInputHeight();
             input.scrollTop = input.scrollHeight;
-            highlightedInput.scrollTop =
-                input.scrollTop;
+            highlightedInput.scrollTop = input.scrollTop;
             this.scrollToInput();
         });
 
@@ -285,10 +287,16 @@ class PipefishTui extends HTMLElement {
 
     async build(fileExtractor, vfs) {
         await this.initialized;
-        await this.service.build(fileExtractor, vfs);
-        const fp = await this.service.getFilepath()
-        this.promptLabel.textContent = getFilenameWithoutExtension(fp)
-        this.arrow.textContent = this.promptLabel.textContent == "" ? "→ " : " → ";
+
+        this.built = this.service.build(fileExtractor, vfs);
+
+        await this.built;
+
+        const fp = await this.service.getFilepath();
+        this.promptLabel.textContent = getFilenameWithoutExtension(fp);
+        this.arrow.textContent =
+            this.promptLabel.textContent === "" ? "→ " : " → ";
+
         await this.showCompilerErrors();
     }
 
