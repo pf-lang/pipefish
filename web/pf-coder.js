@@ -101,6 +101,10 @@ class PipefishCoder extends HTMLElement {
         return this.service.do(line);
     }
 
+    async highlight(source) {
+        return this.service.highlight(source);
+    }
+
     async getFilepath() {
         await this.ready;
         await this.compile();

@@ -524,11 +524,6 @@ class PipefishTui extends HTMLElement {
 
         entry.classList.add("transcript-input");
 
-        console.log("service:", this.service);
-        console.log("service type:", this.service?.constructor?.name);
-        console.log("highlight:", this.service?.highlight);
-        console.log("inner service:", this.service?.service);
-
         entry.append(
             this.prompt.cloneNode(true),
             Object.assign(document.createElement("span"), {
