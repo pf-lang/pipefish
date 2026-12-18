@@ -1,7 +1,9 @@
 //go:build js && wasm
+
 package text
 
 import (
+	"html"
 	"strings"
 	"unicode/utf8"
 )
@@ -43,7 +45,7 @@ func Paragraph(s string) string {
 }
 
 func InlineCode(s string) string {
-	return color(s, "code")
+	return color(html.EscapeString(s), "code")
 }
 
 func color(s, c string) string {
