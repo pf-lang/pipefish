@@ -7,11 +7,11 @@ import {
 const SAMPLE_BOOK_FILES = [
     "Contents.md",
     "Flags.md",
-    "Initializing-klee-components.md",
+    "Initializing-Klee-components.md",
     "Introduction.md",
     "Markdown.md",
     "The-Books-menu.md",
-    "The-klee-components.md",
+    "The-Klee-components.md",
     "The-structure-of-a-book.md",
     "rofl/examples/functions",
     "rofl/lib/logic",

@@ -15,7 +15,7 @@ We suppose that almost everyone reading this book already knows what markdown is
 
 The usual headings in a Klee book are `##` and `###`: `#` denotes the font automatically supplied for page titles and should usually not be used for anything else.
 
-We will look at code blocks and how they can be used to contain runnable code in [a later page](Initializing-pf-components.md).
+We will look at code blocks and how they can be used to contain runnable code in [a later page](Initializing-Klee-components.md).
 
 ## The markdown toggle
 
