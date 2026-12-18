@@ -373,17 +373,7 @@ class PfAuthor extends PfBook {
                 renamePath: (oldPath, newPath) =>
                     this.vfs.renamePath(oldPath, newPath),
                 deleteFile: path => this.vfs.deleteFile(path),
-                deleteDirectory: path => {
-                    for (const name of this.vfs.getDirectoryNames(path)) {
-                        this.vfs.deleteDirectory(`${path}/${name}`);
-                    }
-
-                    for (const name of this.vfs.getFilenames(path)) {
-                        this.vfs.deleteFile(`${path}/${name}`);
-                    }
-
-                    this.vfs.deleteDirectory(path);
-                },
+                deleteDirectory: path => this.vfs.deleteDirectory(path),
                 revertFile: path => this.vfs.revertFile(path),
                 zipDirectory: path => this.vfs.zipDirectory(path),
                 openBook: path => this.openBook(path)

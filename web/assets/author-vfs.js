@@ -203,6 +203,20 @@ export class AuthorVFS {
     }
 
     async deleteDirectory(path) {
+        const files = this.fs.getFilenames(path, true);
+
+        for (const file of files) {
+            this.fs.deleteFile(file);
+        }
+
+        const directories = this.fs
+            .getDirectoryNames(path, true)
+            .sort((a, b) => b.length - a.length);
+
+        for (const directory of directories) {
+            this.fs.deleteDirectory(directory);
+        }
+
         this.fs.deleteDirectory(path);
         await this.save();
     }
