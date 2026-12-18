@@ -1,6 +1,6 @@
 import "./pf-text.js";
-import { loadWasm } from "./assets/pf-wasm.js";
 import { setFlags } from "./assets/flags.js";
+import { initialize } from "./klee/klee-server.js";
 
 import {
     classifyFile,
@@ -13,7 +13,6 @@ class PipefishReader extends HTMLElement {
 
         this.text = document.createElement("pf-text");
         this.text.editable = false;
-        this.text.highlighter = source => window.pipefishHighlight(source);
         this.ready = loadWasm();
         this.files = [];
         this.currentFile = null;
@@ -123,6 +122,10 @@ class PipefishReader extends HTMLElement {
 
     async build(fileExtractor) {
         await this.initialization
+
+        const service = await initialize("", null);
+        this.highlighter = service.highlight;
+
         if (fileExtractor) {
             this.fileExtractor = fileExtractor
         }

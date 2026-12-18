@@ -3,7 +3,6 @@ import "./pf-writer.js";
 import "./assets/file-menu.js";
 import { FileManager } from "./assets/file-manager.js";
 import { AuthorVFS } from "./assets/author-vfs.js";
-import { loadWasm } from "./assets/pf-wasm.js";
 import { makeAuthorFileExtractor } from "./assets/files.js";
 import {
     load,
