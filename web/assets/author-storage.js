@@ -41,7 +41,7 @@ function openDatabase() {
 
         request.onblocked = () => {
             console.warn(
-                "Opening Pipefish author storage is blocked by another database connection."
+                "Opening Klee author storage is blocked by another database connection."
             );
         };
     });
