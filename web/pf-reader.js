@@ -13,7 +13,6 @@ class PipefishReader extends HTMLElement {
 
         this.text = document.createElement("pf-text");
         this.text.editable = false;
-        this.ready = loadWasm();
         this.files = [];
         this.currentFile = null;
         this.source = "";

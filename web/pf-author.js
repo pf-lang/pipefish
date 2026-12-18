@@ -38,7 +38,6 @@ class PfAuthor extends PfBook {
     }
 
     async connectedCallback() {
-        await loadWasm();
         await this.vfs.initialize();
 
         this.bookRoot = await load("openBook") ?? "using-pf-author";

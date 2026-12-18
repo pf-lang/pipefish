@@ -89,8 +89,6 @@ function parseContents(text) {
 
 export class PfBook extends HTMLElement {
     async connectedCallback() {
-        await loadWasm();
-
         const src = this.getAttribute("src");
         const contentsSrc = src.replace(/\/?$/, "/Contents.md");
         const text = await this.loadText(contentsSrc);
