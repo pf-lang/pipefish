@@ -95,8 +95,6 @@ func MakeRenderFunction(textWrapper map[mdStyle]func(s string) string, codeHighl
 			case len(split) == 2 && dtypes.SetOf("coder", "editor", "ide", "reader", "service", "tui").Contains(split[1]):
 				language := split[0]
 				mode := split[1]
-				println("language is", language)
-				println("mode is", mode)
 				result := ""
 				for _, line := range n.lines {
 					result = result + sep + codeHighlighter(line)
