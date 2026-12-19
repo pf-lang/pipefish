@@ -1,17 +1,10 @@
-name: Deploy Pipefish to GitHub Pages
+name: Deploy Klee language server
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
-  workflow_run:
-    workflows:
-      - Build renderer
-    types:
-      - completed
-    branches:
-      - main
 
 permissions:
   contents: read
@@ -38,9 +31,7 @@ jobs:
 
       - name: Assemble website
         run: |
-          mkdir -p _site/author _site/klee
-          cp -R web/. _site/
-          cp -R author/. _site/author/
+          mkdir -p _site/klee
           cp -R klee/. _site/klee/
 
       - name: Upload website
@@ -50,9 +41,6 @@ jobs:
 
   deploy:
     needs: build
-    if: >
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     permissions:
