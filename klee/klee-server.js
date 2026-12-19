@@ -1,6 +1,9 @@
 let runtimeReady = null;
 
 export async function initialize(filepath, vfs) {
+
+    console.log("Language server module:", import.meta.url);
+
     await loadRuntime();
 
     // A null VFS explicitly requests syntax-only operation.
