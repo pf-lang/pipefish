@@ -204,9 +204,9 @@ func getServiceErrorReport(service *pf.Service) js.Value {
 		} else {
 			sourceFile = e.Token.Source
 			startLine = e.Token.Line
-			startPosition = e.Token.ChStart + 1
+			startPosition = e.Token.ChStart
 			endLine = e.Token.Line
-			endPosition = e.Token.ChEnd + 1
+			endPosition = e.Token.ChEnd
 		}
 
 		item.Set("sourceFile", sourceFile)
