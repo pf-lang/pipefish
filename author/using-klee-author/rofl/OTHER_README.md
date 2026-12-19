@@ -1,1 +1,0 @@
-This file is not mentioned in the file manifest defining the `pf-ide` component, and so you will be able to see it through the `Files` menu of Klee Author, but not through the `Files` menu of the IDE.
