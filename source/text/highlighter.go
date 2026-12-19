@@ -52,7 +52,7 @@ func highlightGivenWrapper(code []rune, wrapper highlightWrapper) string {
 		// We could be looking at protected punctuation.
 		case IsProtectedPunctuation(runes.CurrentRune()) ||
 			(runes.CurrentRune() == '!' && runes.PeekRune() == '='):
-			out.WriteString(wrapper.wrap(string(runes.CurrentRune()), "reserved"))
+			out.WriteString(wrapper.wrap(string(runes.CurrentRune()), "keyword"))
 		// A formatted string literal.
 		case runes.CurrentRune() == '"':
 			result, ok := runes.ReadPlaintextString('"')
@@ -84,14 +84,14 @@ func highlightGivenWrapper(code []rune, wrapper highlightWrapper) string {
 		// A docstring.
 		case runes.CurrentRune() == '~' && runes.PeekRune() == '~':
 			result := "~" + runes.ReadComment()
-			out.WriteString(wrapper.wrap(result, "docstring"))
+			out.WriteString(wrapper.wrap(result, "comment-documentation"))
 		// A logging statement.
 		case runes.CurrentRune() == '\\' && runes.PeekRune() == '\\':
 			result := "\\" + runes.ReadComment()
-			out.WriteString(wrapper.wrap(result, "logging"))
+			out.WriteString(wrapper.wrap(result, "entity-name-function"))
 		// Or a snippet.
 		case runes.CurrentRune() == '-' && runes.PeekRune() == '-':
-			out.WriteString(wrapper.wrap("--", "reserved"))
+			out.WriteString(wrapper.wrap("--", "keyword"))
 			runes.Next()
 			runes.Next()
 			for runes.CurrentRune() != '\n' && runes.CurrentRune() != 0 {
@@ -110,27 +110,27 @@ func highlightGivenWrapper(code []rune, wrapper highlightWrapper) string {
 			case 'x', 'X':
 				result = runes.ReadHexNumber()
 			}
-			out.WriteString(wrapper.wrap("0"+string(indicator)+result, "number"))
+			out.WriteString(wrapper.wrap("0"+string(indicator)+result, "constant-numeric"))
 		// It could be a perfectly ordinary number.
 		case lexer.IsDigit(runes.CurrentRune()):
 			result := runes.ReadNumber()
-			out.WriteString(wrapper.wrap(result, "number"))
+			out.WriteString(wrapper.wrap(result, "constant-numeric"))
 		// It could be an identifier (as the lexer defines that term, not the parser, e.g. it includes `else`.)
 		case lexer.IsLegalStart(runes.CurrentRune()):
 			result := runes.ReadIdentifier()
 			switch {
 			case control.Contains(result):
-				out.WriteString(wrapper.wrap(result, "control"))
+				out.WriteString(wrapper.wrap(result, "keyword-control"))
 			case reserved.Contains(result):
-				out.WriteString(wrapper.wrap(result, "reserved"))
+				out.WriteString(wrapper.wrap(result, "keyword"))
 			case enumlike.Match([]byte(result)):
-				out.WriteString(wrapper.wrap(result, "constant"))
+				out.WriteString(wrapper.wrap(result, "variable-other-constant"))
 			case nativeTypes.Contains(result) || typelike.Match([]byte(result)):
 				for runes.PeekRune() == '?' || runes.PeekRune() == '!' {
 					runes.Next()
 					result = result + string(runes.CurrentRune())
 				}
-				out.WriteString(wrapper.wrap(result, "type"))
+				out.WriteString(wrapper.wrap(result, "entity-name-type"))
 			default:
 				out.WriteString(wrapper.wrap(result, "identifier"))
 			}
