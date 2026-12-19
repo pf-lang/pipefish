@@ -179,10 +179,6 @@ func operationResult(result string, report any) js.Value {
 func getServiceErrorReport(service *pf.Service) js.Value {
 	result := js.Global().Get("Array").New()
 
-	if !service.IsBroken() {
-		return result
-	}
-
 	errors := service.GetErrors()
 
 	for _, e := range errors {
