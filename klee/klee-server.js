@@ -9,7 +9,7 @@ export async function initialize(filepath, vfs) {
     // A null VFS explicitly requests syntax-only operation.
     if (vfs === null) {
         return {
-            errorReport: null,
+            errorReport: [],
 
             do() {
                 throw new Error(
@@ -39,7 +39,7 @@ export async function initialize(filepath, vfs) {
         : null;
 
     return {
-        errorReport: response?.errorReport ?? null,
+        errorReport: response?.errorReport ?? [],
         initializationError: serviceIndex === null
             ? response?.error || "Failed to initialize Pipefish"
             : null,

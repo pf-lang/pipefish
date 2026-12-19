@@ -67,7 +67,9 @@ func compile(this js.Value, args []js.Value) any {
 		},
 	)
 
-	if err != nil {
+	// A broken service can still have useful compiler diagnostics.
+	// Other initialization failures remain ordinary errors.
+	if err != nil && !service.IsBroken() {
 		return errorResult(err.Error())
 	}
 
@@ -76,13 +78,7 @@ func compile(this js.Value, args []js.Value) any {
 
 	returnValue := js.Global().Get("Object").New()
 	returnValue.Set("serviceIndex", len(services)-1)
-
-	report := getServiceErrorReport(service)
-	if report == nil {
-		returnValue.Set("errorReport", js.Null())
-	} else {
-		returnValue.Set("errorReport", report)
-	}
+	returnValue.Set("errorReport", getServiceErrorReport(service))
 
 	return returnValue
 }
@@ -129,11 +125,7 @@ func do(this js.Value, args []js.Value) any {
 	result, _ := service.Do(code)
 
 	if errorsExist, _ := service.ErrorsExist(); errorsExist {
-		errors, _ := service.GetErrorReport()
-		return operationResult(
-			text.GetTuiRenderer(-1)(errors),
-			errors,
-		)
+		return operationResult("", getServiceErrorReport(service))
 	}
 
 	if result.T == pf.ERROR {
@@ -176,21 +168,61 @@ func operationResult(result string, report any) js.Value {
 	value.Set("result", result)
 
 	if report == nil {
-		value.Set("errorReport", js.Null())
-	} else {
-		value.Set("errorReport", report)
+		report = js.Global().Get("Array").New()
 	}
+
+	value.Set("errorReport", report)
 
 	return value
 }
 
-func getServiceErrorReport(service *pf.Service) any {
+func getServiceErrorReport(service *pf.Service) js.Value {
+	result := js.Global().Get("Array").New()
+
 	if !service.IsBroken() {
-		return nil
+		return result
 	}
 
-	report, _ := service.GetErrorReport()
-	return report
+	errors := service.GetErrors()
+
+	for _, e := range errors {
+
+		if e.Message == "" {
+			e = err.CreateErr(e.ErrorId, e.Token, e.Args...)
+		}
+
+		item := js.Global().Get("Object").New()
+
+		item.Set("errorCode", e.ErrorId)
+		item.Set("message", e.Message)
+		item.Set("explanation", e.Explanation)
+
+		sourceFile := ""
+		var startLine, startPosition, endLine, endPosition any
+
+		if e.Token == nil {
+			startLine = js.Null()
+			startPosition = js.Null()
+			endLine = js.Null()
+			endPosition = js.Null()
+		} else {
+			sourceFile = e.Token.Source
+			startLine = e.Token.Line
+			startPosition = e.Token.ChStart + 1
+			endLine = e.Token.Line
+			endPosition = e.Token.ChEnd + 1
+		}
+
+		item.Set("sourceFile", sourceFile)
+		item.Set("startLine", startLine)
+		item.Set("startPosition", startPosition)
+		item.Set("endLine", endLine)
+		item.Set("endPosition", endPosition)
+
+		result.Call("push", item)
+	}
+
+	return result
 }
 
 func main() {
