@@ -12,6 +12,7 @@ import (
 	"github.com/pf-lang/pipefish/source/initializer"
 	"github.com/pf-lang/pipefish/source/pf"
 	"github.com/pf-lang/pipefish/source/text"
+	"github.com/pf-lang/pipefish/source/vm"
 	"github.com/pf-lang/pipefish/web-component/generated-go/registry"
 )
 
@@ -61,7 +62,7 @@ func compile(this js.Value, args []js.Value) any {
 
 	service.Update(
 		pf.Dependencies{
-			OutHandler: service.MakeCapturingOutHandler(),
+			OutHandler: vm.MakeBlankCapturingOutHandler(),
 		},
 	)
 
