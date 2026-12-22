@@ -1,5 +1,4 @@
 package vm
-
 import (
 	"context"
 	"database/sql"
@@ -12,7 +11,6 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
-
 	"github.com/pf-lang/pipefish/source/err"
 	"github.com/pf-lang/pipefish/source/filesystem"
 	"github.com/pf-lang/pipefish/source/settings"
@@ -20,7 +18,6 @@ import (
 	"github.com/pf-lang/pipefish/source/values"
 	"src.elv.sh/pkg/persistent/vector"
 )
-
 type Vm struct {
 	// Temporary state: things we change at runtime.
 	Mem            []values.Value
@@ -80,7 +77,6 @@ type World struct {
 	ExternalCallHandlers []ExternalCallHandler
 	MarkdownRenderer     func(string) string
 }
-
 // In general, the VM can't convert from type names to type numbers, because it doesn't
 // need to. And we don't need the whole map of them because only a tiny proportion are
 // needed by the runtime, so a struct gives us quick access to what we do need.
@@ -88,7 +84,6 @@ type UsefulTypes struct {
 	UnwrappedError values.ValueType
 	LogTo          values.ValueType
 }
-
 // Similarly we need to know where some values are kept, if they have special effects
 // on runtime behavior.
 type UsefulValues struct {
@@ -98,7 +93,6 @@ type TestInfo struct {
 	CallTo uint32 // The address to call to run a given test.
 	Return uint32 // Where it puts its return value.
 }
-
 // Contains a Go function in the form of a reflect.Value, and, currently, nothing else.
 // TODO --- this has been the case for a long time, you could probably refactor now.
 type GoFn struct {
@@ -110,11 +104,9 @@ type AbstractTypeInfo struct {
 	AT   values.AbstractType
 	IsMI bool
 }
-
 func (aT AbstractTypeInfo) IsMandatoryImport() bool {
 	return aT.IsMI
 }
-
 // Contains the information to execute a lambda at runtime; i.e. it is the payload of a FUNC type value.
 type Lambda struct {
 	CapturesStart  uint32
@@ -128,26 +120,22 @@ type Lambda struct {
 	Tok            *token.Token
 	Gocode         *reflect.Value // If it's a lambda returned from Go code, this will be non-nil, and most of the other fields will be their zero value except the sig information.
 }
-
 // Interface wrapping around external calls whether to the same hub or via HTTP.
 type ExternalCallHandler interface {
 	Evaluate(line string) values.Value
 	Problem() *err.Error
 	GetAPI() string
 }
-
 // All the information we need to make a lambda at a particular point in the code.
 type LambdaFactory struct {
 	Model            *Lambda  // Copy this to make the lambda.
 	CaptureLocations []uint32 // Then these are the location of the values we're closing over, so we copy them into the lambda.
 }
-
 // All the information we need to make a snippet at a particular point in the code.
 // Currently contains only the bindle but later may contain some secret sauce.
 type SnippetFactory struct {
 	Bindle *values.SnippetBindle // Points to the structure defined below.
 }
-
 // For containing the data needed to manufacture a typechecking error at runtime.
 type ValidationError struct {
 	Tok       *token.Token
@@ -155,30 +143,24 @@ type ValidationError struct {
 	Type      string
 	Value     uint32
 }
-
 // Container for the data we push when a function might be about to do recursion.
 type recursionData struct {
 	mems []values.Value
 	loc  uint32
 }
-
 // Used for injecting data into HTML.
 type HTMLInjector struct {
 	Data []any
 }
-
 // This is used for unthinking errors, since the `err` package can't describe the type of a value.
 type DescribeTypeOfValueAtLocation uint32
-
 // These inhabit the first few memory addresses of the VM.
 var CONSTANTS = []values.Value{values.UNDEF, values.FALSE, values.TRUE, values.U_OBJ, values.ZERO, values.ONE, values.BLNG, values.OK, values.EMPTY}
-
 // Type names in upper case are things the user should never see.
 var nativeTypeNames = []string{"UNDEFINED VALUE", "INT ARRAY", "THUNK", "CREATED LOCAL CONSTANT",
 	"BLING", "UNSATISFIED CONDITIONAL", "REFERENCE VARIABLE",
 	"ITERATOR", "PEEK", "ok", "tuple", "error", "null", "int", "bool", "string", "rune", "float", "type", "func",
 	"pair", "list", "map", "set", "label", "snippet"}
-
 func BlankVm() *Vm {
 	vm := &Vm{Mem: make([]values.Value, len(CONSTANTS)),
 		logging:           true,
@@ -198,7 +180,6 @@ func BlankVm() *Vm {
 	vm.Mem = append(vm.Mem, values.Value{values.SUCCESSFUL_VALUE, nil}) // TODO --- why?
 	return vm
 }
-
 // The `run` function can and occasionally does call itself. If we want to catch a panic
 // from the VM, we need to unwind the stack back to where we actually entered. This is what
 // `Run` is for: everything calling `run` does so through `Run`, except `run` itself and
@@ -227,7 +208,6 @@ func (vm *Vm) Run(loc uint32) {
 	}()
 	vm.run(loc, ctx, c)
 }
-
 // The heart of the VM. A big loop around a switch. It will keep going until it hits a `ret`
 // and the callstack is the same height as when it was called.
 //
@@ -373,7 +353,7 @@ loop:
 				addr = args[0]
 				continue
 			case CalT: // Function call with tuple capture (loc mem mem tup)
-				// This is like `call`, above, only with the possibility that it might be capturing a tuple,
+				// This is like `call`, above, only with the possibility that it might be capturing a tuple, 
 				// either by collecting up varargs or preventing a tuple from autosplatting.
 				paramNumber := args[1]
 				argNumber := 3
@@ -615,8 +595,8 @@ loop:
 				}
 				vm.Mem[args[0]] = values.Value{values.TUPLE, slice}
 			case Diif: // Divide ints as float  (dst mem mem tok)
-				// Divides two integers as a float, i.e. it implements `m / n` where `m` and `n` are
-				// integers. It returns an error constructed from token number n#3 if v#2 is 0.
+				// Divides two integers as a float, i.e. it implements `m / n` where `m` and `n` are 
+				// integers. It returns an error constructed from token number n#3 if v#2 is 0. 
 				divisor := vm.Mem[args[2]].V.(int)
 				if divisor == 0 {
 					vm.Mem[args[0]] = vm.makeError("vm/div/zero/a", args[3])
@@ -625,7 +605,7 @@ loop:
 				}
 			case Divf: // Divide floats  (dst mem mem tok)
 				// Divides two floats, returning a float.
-				// It returns an error constructed from token number n#3 if v#2 is 0.0.
+				// It returns an error constructed from token number n#3 if v#2 is 0.0. 
 				divisor := vm.Mem[args[2]].V.(float64)
 				if divisor == 0 {
 					vm.Mem[args[0]] = vm.makeError("vm/div/zero/b", args[3])
@@ -634,7 +614,7 @@ loop:
 				}
 			case Divi: // Divide ints  (dst mem mem tok)
 				// Divides two integers and returns an integer, i.e. it implements `m div n`.
-				// It returns an error constructed from token number n#3 if v#2 is 0.
+				// It returns an error constructed from token number n#3 if v#2 is 0. 
 				divisor := vm.Mem[args[2]].V.(int)
 				if divisor == 0 {
 					vm.Mem[args[0]] = vm.makeError("vm/div/zero/c", args[3])
@@ -643,7 +623,7 @@ loop:
 				}
 			case Dvfi: // Divide float by int (dst mem mem tok)
 				// Divides a float by an int and returns a float.
-				// It returns an error constructed from token number n#3 if v#2 is 0.
+				// It returns an error constructed from token number n#3 if v#2 is 0. 
 				divisor := vm.Mem[args[2]].V.(int)
 				if divisor == 0 {
 					vm.Mem[args[0]] = vm.makeError("vm/div/zero/d", args[3])
@@ -773,7 +753,7 @@ loop:
 				// This evaluates the string v#1 using evaluator number n#2.
 				vm.Mem[args[0]] = vm.Evaluators[args[2]](vm.Mem[args[1]].V.(string))
 			case Extn: // External service call (dst num num mem mem tup)
-				// Operands are:
+				// Operands are: 
 				//     n#1 : the number of the external service to call
 				//     n#2 : whether the function being called is a prefix, infix, postfix or unfix.
 				//     v#2 : the remainder of the namespace of the function as a string
@@ -985,7 +965,7 @@ loop:
 					vm.Mem[args[0]] = vm.makeError("vm/index/tuple", args[3], ix, len(tuple), args[1], args[2])
 				}
 			case Inpt: // Input from keyboard (dst mem mem)
-				// v#1 is of type `terminal.Keyboard` with one field consisting of the prompt. #v2 is a
+				// v#1 is of type `terminal.Keyboard` with one field consisting of the prompt. #v2 is a 
 				// boolean saying whether the input should be masked for privacy.
 				temp := vm.World.InHandle
 				if vm.Mem[args[2]].V.(bool) {
@@ -1075,7 +1055,7 @@ loop:
 				vm.Mem[args[0]] = (vm.Mem[args[1]].V.([]values.Value))[args[2]]
 			case IxXx: // Index value by value (dst mem mem tok)
 				// In the case where at compile time we can't determine the types of one or other or both
-				// of v#1 and v#2. The token number n#3 can be used to create an error if the index is the
+				// of v#1 and v#2. The token number n#3 can be used to create an error if the index is the 
 				// wrong type or out of bounds.
 				container := vm.Mem[args[1]]
 				if container.T == values.ERROR {
@@ -1440,7 +1420,7 @@ loop:
 					fmt.Println(vm.DefaultDescription(vm.Mem[args[0]]))
 				}
 			case Psql: // Post to SQL (dst mem mem tok)
-				// Here v#1 is the SQL accessor object and v#2 is a snippet. We return either `OK` or an
+				// Here v#1 is the SQL accessor object and v#2 is a snippet. We return either `OK` or an 
 				// error created using the token n#3
 				sqlObj := vm.Mem[args[1]].V.(*sql.DB)
 				snippet := vm.Mem[args[2]].V.(values.Snippet).Data
@@ -1604,7 +1584,7 @@ loop:
 				}
 				continue
 			case Ret: // Return ()
-				// If the height of the return stack is strictly greater than it was when the vm's `.Run`
+				// If the height of the return stack is strictly greater than it was when the vm's `.Run` 
 				// method was called, then we pop the top off the return stack and jump to that location.
 				// Otherwise we've finished exacuting `.Run` and can return.
 				if len(vm.callstack) == stackHeight { // This is so that we can call "Run" when we have things on the stack and it will bottom out at the appropriate time.
@@ -1750,7 +1730,7 @@ loop:
 				}
 			case Thnk: // Initialize thunk (dst mem loc)
 				// This will set m#0 to be a value of type THUNK with a payload of n#1 and n#2. The first of these
-				// says where the result of unthinking the thunk will end up; the second says where the VM will have
+				// says where the result of unthinking the thunk will end up; the second says where the VM will have 
 				// to jsr to to unthunk it.
 				vm.Mem[args[0]] = values.Value{values.THUNK, values.Thunk{args[1], args[2]}}
 			case Tinf: // Get info for type (dst mem)
@@ -1891,7 +1871,7 @@ loop:
 				}
 				vm.Mem[args[0]] = tup[0]
 			case Trak: // Make tracking data (trk)
-				// This constructs live tracking data saying what the compiler is doing now from the static tracking
+				// This constructs live tracking data saying what the compiler is doing now from the static tracking 
 				// datum number n#0
 				staticData := vm.Tracking[args[0]]
 				newData := TrackingData{staticData.Flavor, staticData.Tok, staticData.LogToLoc, staticData.LogTimeLoc, make([]any, len(staticData.Args))}
@@ -2203,7 +2183,6 @@ loop:
 		}
 	}
 }
-
 // Implements equality-by-value. Assumes that the two values have already been verified to have the same type.
 func (vm Vm) equals(v, w values.Value) bool {
 	switch v.T {
@@ -2354,7 +2333,6 @@ func (vm *Vm) setsAreEqual(v, w values.Value) bool {
 	}
 	return true
 }
-
 // Implements `with`, which needs to be done separately because it may be recursive.
 func (vm *Vm) with(container values.Value, keys []values.Value, val values.Value, errTok uint32) values.Value {
 	key := keys[0]
@@ -2415,7 +2393,6 @@ func (vm *Vm) with(container values.Value, keys []values.Value, val values.Value
 		return clone
 	}
 }
-
 // Produces a Value of the internal type ITERATOR for use in implementing `for` loops.
 func (vm *Vm) NewIterator(container values.Value, keysOnly bool, tokLoc uint32) values.Value {
 	ty := container.T
@@ -2486,7 +2463,6 @@ func (vm *Vm) NewIterator(container values.Value, keysOnly bool, tokLoc uint32) 
 	}
 	return vm.makeError("vm/for/type/c", tokLoc)
 }
-
 // Constants for describing the syntax of functions.
 const (
 	PREFIX uint32 = iota
@@ -2494,7 +2470,6 @@ const (
 	SUFFIX
 	UNFIX
 )
-
 // This takes the vm and a list of memory locations as arguments, and returns an iterator which
 // which will return one value at a time, automatically decomposing any tuples.
 //
@@ -2512,7 +2487,6 @@ type ValueIterator struct {
 	locNo int
 	pos   int
 }
-
 func (vit *ValueIterator) get() (values.Value, bool) {
 	for {
 		if vit.locNo >= len(vit.locs) {

@@ -801,11 +801,11 @@ func TestSql(t *testing.T) {
 		{`testB`, `2`},
 		{`testC`, `2`},
 		{`testD`, `2`},
-		{`testE`, `Dragon("Smaug", RED)`},
-		{`testF`, `"Puff"::GREEN`},
-		{`testG`, `map("Puff"::GREEN)`},
+		{`testE`, `Dragon with (name::Smaug, color::RED)`},
+		{`testF`, `Puff::GREEN`},
+		{`testG`, `map(Puff::GREEN)`},
 		{`testH`, `2`},
-		{`testI`, `OtherData(NonEmptyString("foo"), NonZeroInt(42))`},
+		{`testI`, `OtherData with (neString::NonEmptyString(foo), nzInt::NonZeroInt(42))`},
 	}
 	test_helper.RunTest(t, "sql_test.pf", tests, test_helper.TestOutput)
 }
@@ -845,7 +845,7 @@ func TestTests(t *testing.T) {
 func TestTry(t *testing.T) {
 	tests := []test_helper.TestItem{
 		{`foo 3`, `4`},
-		{`foo 0`, `"Oops"`},
+		{`foo 0`, `Oops`},
 	}
 	test_helper.RunTest(t, "try_test.pf", tests, test_helper.TestOutput)
 }

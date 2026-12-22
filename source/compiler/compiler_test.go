@@ -869,7 +869,7 @@ func TestSql(t *testing.T) {
 		return
 	}
 	tests := []test_helper.TestItem{
-		{`testE`, `Dragon("Smaug", RED)`},
+		{`testE`, `Dragon with (name::Smaug, color::RED)`},
 	}
 	test_helper.RunTest(t, "sql_test.pf", tests, test_helper.TestOutput)
 }
@@ -893,7 +893,7 @@ func TestTests(t *testing.T) {
 func TestTry(t *testing.T) {
 	tests := []test_helper.TestItem{
 		{`foo 3`, `4`},
-		{`foo 0`, `"Oops"`},
+		{`foo 0`, `Oops`},
 	}
 	test_helper.RunTest(t, "try_test.pf", tests, test_helper.TestOutput)
 }

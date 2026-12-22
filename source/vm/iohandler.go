@@ -117,7 +117,11 @@ type CapturingOutHandler struct {
 }
 
 func (oH *CapturingOutHandler) Out(v values.Value) {
-	oH.capture.Write([]byte(oH.handler.Vm.Literal(v, 0)))
+	if oH.handler.Vm.Mem[oH.handler.Vm.UsefulValues.OutputAs].V.(int) == 0 {
+		oH.capture.Write([]byte(oH.handler.Vm.Literal(v, 0)))
+	} else {
+		oH.capture.Write([]byte(oH.handler.Vm.ToString(v, DEFAULT, 0)))
+	}
 }
 
 func (oH *CapturingOutHandler) Write(s string) {
