@@ -1074,7 +1074,6 @@ var IMPERATIVES = dtypes.SetOf(commandDeclaration, testDeclaration)
 
 // We compile the constants, variables, functions, and commands.
 func (iz *Initializer) compileEverythingElse() [][]labeledParsedCodeChunk { // TODO --- do we do anything with the return type?
-	println("Called CompileEverythingElse.")
 	// First of all, the recursion.
 	for pair := iz.initializers.Oldest(); pair != nil; pair = pair.Next() {
 		dependencyIz := pair.Value
@@ -1351,12 +1350,10 @@ func (iz *Initializer) compileEverythingElse() [][]labeledParsedCodeChunk { // T
 	iz.cp.Vm.StringifyCallTo = stringifyFn.CallTo
 	iz.cp.Vm.StringifyOutReg = stringifyFn.OutReg
 
-	println("Testing for dummy CapturingOutHandler")
 	// If the VM has a CapturingOutHandler, the CapturingOutHandler also needs to have the VM, 
 	// because I am stupid and write bad code.
 	if outhandler, ok := iz.cp.Vm.World.OutHandle.(*vm.CapturingOutHandler); ok && outhandler == nil {
-		println("Making capturing outhandler in CompileEverythingElse")
-		vm.MakeCapturingOutHandler(iz.cp.Vm)
+		iz.cp.Vm.World.OutHandle = vm.MakeCapturingOutHandler(iz.cp.Vm)
 	}
 
 	// We call `init`.
