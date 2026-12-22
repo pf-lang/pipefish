@@ -36,11 +36,16 @@ export async function initialize(filepath, vfs) {
         ? response.serviceIndex
         : null;
 
-    return {
+        return {
         errorReport: response?.errorReport ?? [],
         initializationError: serviceIndex === null
             ? response?.error || "Failed to initialize Pipefish"
             : null,
+
+        initializationResult: {
+            result: response?.result ?? "",
+            errorReport: response?.errorReport ?? []
+        },
 
         do(line) {
             if (serviceIndex === null) {

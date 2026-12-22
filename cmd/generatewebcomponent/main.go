@@ -59,13 +59,13 @@ func compile(this js.Value, args []js.Value) any {
 		pf.Dependencies{FileSystem: fs},
 	)
 
-	err = service.InitializeFromCode(mainFilepath, string(main))
-
 	service.Update(
 		pf.Dependencies{
 			OutHandler: service.MakeCapturingOutHandler(),
 		},
 	)
+
+	err = service.InitializeFromCode(mainFilepath, string(main))
 
 	// A broken service can still have useful compiler diagnostics.
 	// Other initialization failures remain ordinary errors.
@@ -76,9 +76,10 @@ func compile(this js.Value, args []js.Value) any {
 	services = append(services, service)
 	mainFilepaths = append(mainFilepaths, mainFilepath)
 
-	returnValue := js.Global().Get("Object").New()
+	dump, _ := service.Dump()
+
+	returnValue := operationResult(dump, getServiceErrorReport(service))
 	returnValue.Set("serviceIndex", len(services)-1)
-	returnValue.Set("errorReport", getServiceErrorReport(service))
 
 	return returnValue
 }
@@ -109,15 +110,15 @@ func do(this js.Value, args []js.Value) any {
 			return errorResult(err.Error())
 		}
 
-		if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
-			return operationResult("", getServiceErrorReport(service))
-		}
-
 		service.Update(
 			pf.Dependencies{
 				OutHandler: service.MakeCapturingOutHandler(),
 			},
 		)
+
+		if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
+			return operationResult("", getServiceErrorReport(service))
+		}
 
 		return operationResult("", getServiceErrorReport(service))
 	}
