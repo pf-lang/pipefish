@@ -1352,7 +1352,8 @@ func (iz *Initializer) compileEverythingElse() [][]labeledParsedCodeChunk { // T
 
 	// If the VM has a CapturingOutHandler, the CapturingOutHandler also needs to have the VM, 
 	// because I am stupid and write bad code.
-	if outhandler := iz.cp.Vm.World.OutHandle.(*vm.CapturingOutHandler); outhandler == nil {
+	if outhandler, ok := iz.cp.Vm.World.OutHandle.(*vm.CapturingOutHandler); ok && outhandler == nil {
+		println("Making capturing outhandler in CompileEverythingElse")
 		vm.MakeCapturingOutHandler(iz.cp.Vm)
 	}
 

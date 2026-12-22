@@ -74,6 +74,8 @@ func compile(this js.Value, args []js.Value) any {
 		return errorResult(err.Error())
 	}
 
+	
+
 	services = append(services, service)
 	mainFilepaths = append(mainFilepaths, mainFilepath)
 
