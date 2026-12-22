@@ -113,7 +113,7 @@ func do(this js.Value, args []js.Value) any {
 
 		service.Update(
 			pf.Dependencies{
-				OutHandler: service.MakeCapturingOutHandler(),
+				OutHandler: vm.MakeBlankCapturingOutHandler(),
 			},
 		)
 
