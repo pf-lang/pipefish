@@ -1350,6 +1350,12 @@ func (iz *Initializer) compileEverythingElse() [][]labeledParsedCodeChunk { // T
 	iz.cp.Vm.StringifyCallTo = stringifyFn.CallTo
 	iz.cp.Vm.StringifyOutReg = stringifyFn.OutReg
 
+	// If the VM has a CapturingOutHandler, the CapturingOutHandler also needs to have the VM, 
+	// because I am stupid and write bad code.
+	if outhandler := iz.cp.Vm.World.OutHandle.(*vm.CapturingOutHandler); outhandler == nil {
+		vm.MakeCapturingOutHandler(iz.cp.Vm)
+	}
+
 	// We call `init`.
 	iz.cmI("Calling 'init' if it exists.")
 	v, _ := iz.cp.CallIfExists("init")

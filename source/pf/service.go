@@ -247,7 +247,10 @@ func (sv *Service) MakeTerminalOutHandler() *SimpleOutHandler {
 // Makes a `CapturingOutHandler` which will store the output until requested with its "dump"
 // method.
 func (sv *Service) MakeCapturingOutHandler() *vm.CapturingOutHandler {
-	return vm.MakeCapturingOutHandler(sv.cp.Vm)
+	if sv.IsInitialized() {
+		return vm.MakeCapturingOutHandler(sv.cp.Vm)
+	}
+	return vm.MakeBlankCapturingOutHandler()
 }
 
 // Makes an `InHandler` which will get input from the terminal using the string supplied

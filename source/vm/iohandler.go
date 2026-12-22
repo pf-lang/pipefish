@@ -107,6 +107,10 @@ func MakeCapturingOutHandler(vm *Vm) *CapturingOutHandler {
 	return &CapturingOutHandler{simpleHandler, buffer}
 }
 
+func MakeBlankCapturingOutHandler() *CapturingOutHandler {
+	return nil
+}
+
 type CapturingOutHandler struct {
 	handler *SimpleOutHandler
 	capture *bytes.Buffer
