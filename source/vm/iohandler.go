@@ -108,7 +108,7 @@ func MakeCapturingOutHandler(vm *Vm) *CapturingOutHandler {
 }
 
 func MakeBlankCapturingOutHandler() *CapturingOutHandler {
-	return nil
+	return (*CapturingOutHandler)(nil)
 }
 
 type CapturingOutHandler struct {
