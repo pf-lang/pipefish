@@ -111,12 +111,6 @@ func do(this js.Value, args []js.Value) any {
 			return errorResult(err.Error())
 		}
 
-		service.Update(
-			pf.Dependencies{
-				OutHandler: vm.MakeBlankCapturingOutHandler(),
-			},
-		)
-
 		if err := service.InitializeFromCode(mainFilepath, string(main)); err != nil {
 			return operationResult("", getServiceErrorReport(service))
 		}
