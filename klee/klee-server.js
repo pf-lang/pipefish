@@ -15,6 +15,12 @@ export async function initialize(filepath, vfs) {
                 );
             },
 
+            say() {
+                throw new Error(
+                    "Cannot execute code in a syntax-only service"
+                );
+            },
+
             highlight(source) {
                 return window.pipefishHighlight(source);
             }
@@ -48,6 +54,16 @@ export async function initialize(filepath, vfs) {
         },
 
         do(line) {
+            if (serviceIndex === null) {
+                throw new Error(
+                    this.initializationError
+                );
+            }
+
+            return window.pipefishDo(serviceIndex, line);
+        },
+
+        say(line) {
             if (serviceIndex === null) {
                 throw new Error(
                     this.initializationError
