@@ -191,10 +191,10 @@ func getServiceErrorReport(service *pf.Service) js.Value {
 		item.Set("message", e.Message)
 		item.Set("explanation", e.Explanation)
 
-		sourceFile := ""
-		var startLine, startPosition, endLine, endPosition any
+		var startLine, startPosition, endLine, endPosition, sourceFile any
 
 		if e.Token == nil {
+			sourceFile = js.Null()
 			startLine = js.Null()
 			startPosition = js.Null()
 			endLine = js.Null()
@@ -205,6 +205,10 @@ func getServiceErrorReport(service *pf.Service) js.Value {
 			startPosition = e.Token.ChStart
 			endLine = e.Token.Line
 			endPosition = e.Token.ChEnd
+		}
+
+		if e.Token.Source == "REPL input" {
+			sourceFile = js.Null()
 		}
 
 		item.Set("sourceFile", sourceFile)
