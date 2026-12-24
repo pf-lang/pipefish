@@ -12,7 +12,6 @@ export async function initialize(filepath, vfs) {
 
         return {
             initializationResult: {
-                ok: true,
                 result: "",
                 errorReport: []
             },
@@ -47,7 +46,6 @@ export async function initialize(filepath, vfs) {
 
     return {
         initializationResult: {
-            ok: serviceIndex !== null,
             result: response?.result ?? initializationError ?? "",
             errorReport: response?.errorReport ?? []
         },
