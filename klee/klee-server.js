@@ -1,25 +1,24 @@
 let runtimeReady = null;
 
 export async function initialize(filepath, vfs) {
-
     await loadRuntime();
 
-    // A null VFS explicitly requests syntax-only operation.
     if (vfs === null) {
+        const syntaxOnlyError = () => {
+            throw new Error(
+                "Cannot execute code in a syntax-only service"
+            );
+        };
+
         return {
-            errorReport: [],
-
-            do() {
-                throw new Error(
-                    "Cannot execute code in a syntax-only service"
-                );
+            initializationResult: {
+                ok: true,
+                result: "",
+                errorReport: []
             },
 
-            say() {
-                throw new Error(
-                    "Cannot execute code in a syntax-only service"
-                );
-            },
+            do: syntaxOnlyError,
+            say: syntaxOnlyError,
 
             highlight(source) {
                 return window.pipefishHighlight(source);
@@ -42,32 +41,28 @@ export async function initialize(filepath, vfs) {
         ? response.serviceIndex
         : null;
 
-        return {
-        errorReport: response?.errorReport ?? [],
-        initializationError: serviceIndex === null
-            ? response?.error || "Failed to initialize Pipefish"
-            : null,
+    const initializationError = serviceIndex === null
+        ? response?.error || "Failed to initialize Pipefish"
+        : null;
 
+    return {
         initializationResult: {
-            result: response?.result ?? "",
+            ok: serviceIndex !== null,
+            result: response?.result ?? initializationError ?? "",
             errorReport: response?.errorReport ?? []
         },
 
         do(line) {
-            if (serviceIndex === null) {
-                throw new Error(
-                    this.initializationError
-                );
+            if (initializationError) {
+                throw new Error(initializationError);
             }
 
             return window.pipefishDo(serviceIndex, line);
         },
 
         say(line) {
-            if (serviceIndex === null) {
-                throw new Error(
-                    this.initializationError
-                );
+            if (initializationError) {
+                throw new Error(initializationError);
             }
 
             return window.pipefishDo(serviceIndex, line);
